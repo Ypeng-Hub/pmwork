@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>项目质量管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        input: '#FF7D00',      // 输入 - 橙色
+                        tool: '#00B42A',       // 工具与技术 - 绿色
+                        output: '#8600FF',     // 输出 - 紫色
+                        process: '#1890FF',    // 过程 - 蓝色
+                        card: 'rgba(255, 255, 255, 0.95)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #f0f7ff 0%, #e6f0ff 100%);
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .process-item {
+                transition: all 0.3s ease;
+            }
+            .process-item.active {
+                border-color: #165DFF;
+                background-color: rgba(22, 93, 255, 0.05);
+                transform: translateX(5px);
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .scroll-indicator {
+                height: 4px;
+                background-color: #165DFF;
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 50;
+                width: 0%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-custom min-h-screen font-sans text-gray-800">
+    <!-- 滚动进度指示器 -->
+    <div class="scroll-indicator" id="scrollIndicator"></div>
+    
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-6 max-w-5xl">
+        
+        <!-- 头部区域 -->
+        <header class="text-center mb-6">
+            <h1 class="text-[clamp(1.5rem,5vw,2.2rem)] font-bold text-primary mb-3 text-shadow">项目质量管理子过程的ITTO</h1>
+            <p class="text-[clamp(0.9rem,2vw,1.1rem)] text-gray-600">
+                项目质量管理的各个子过程，以及每个过程的输入、工具与技术和输出
+            </p>
+        </header>
+        
+        <!-- 移动端过程选择器 -->
+        <div class="md:hidden mb-6 bg-card rounded-xl shadow-md p-4">
+            <label for="process-select" class="block text-sm font-medium text-gray-700 mb-2">选择过程:</label>
+            <select id="process-select" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                <option value="1">1. 规划质量管理</option>
+                <option value="2">2. 管理质量</option>
+                <option value="3">3. 控制质量</option>
+            </select>
+        </div>
+        
+        <!-- 主要内容区域 -->
+        <main class="space-y-6 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 第一栏 - 过程列表 (桌面端) -->
+                <section class="hidden lg:block">
+                    <div class="bg-card rounded-xl shadow-lg p-5 h-full sticky top-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-check-square-o mr-2"></i>项目质量管理子过程
+                        </h2>
+                        
+                        <!-- 过程列表滚动区域 -->
+                        <div class="max-h-[500px] overflow-y-auto pr-2 space-y-2">
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer active" data-process="1">
+                                <h3 class="font-bold text-process">1. 规划质量管理</h3>
+                                <p class="text-xs text-gray-600 mt-1">识别项目及其可交付成果的质量要求和标准，并书面描述项目将如何证明符合质量要求</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="2">
+                                <h3 class="font-bold text-process">2. 管理质量</h3>
+                                <p class="text-xs text-gray-600 mt-1">把组织的质量政策用于项目，并将质量管理计划转化为可执行的质量活动</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="3">
+                                <h3 class="font-bold text-process">3. 控制质量</h3>
+                                <p class="text-xs text-gray-600 mt-1">为了评估绩效，确保项目输出完整、正确，并满足客户期望，而监督和记录质量管理活动执行结果</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 图例 -->
+                        <div class="bg-gray-50 p-3 rounded-lg mt-4">
+                            <h3 class="font-semibold mb-2 text-xs">图例说明</h3>
+                            <div class="space-y-1">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-input rounded mr-2"></div>
+                                    <span class="text-xs">输入 (Inputs)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-tool rounded mr-2"></div>
+                                    <span class="text-xs">工具与技术</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-output rounded mr-2"></div>
+                                    <span class="text-xs">输出 (Outputs)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第二栏 - 过程详情 -->
+                <section>
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-file-text-o mr-2"></i>过程详情
+                        </h2>
+                        
+                        <!-- 过程描述 -->
+                        <div class="mb-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700" id="process-title">规划质量管理</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-description">
+                                规划质量管理是识别项目及其可交付成果的质量要求和标准，并书面描述项目将如何证明符合质量要求的过程。
+                                本过程的主要作用是，为整个项目中如何管理和确认质量提供指南和方向。
+                            </p>
+                        </div>
+                        
+                        <!-- 关键要点 -->
+                        <div>
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">关键要点</h3>
+                            <ul class="space-y-2 text-sm" id="key-points-list">
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>质量是内在一系列特性满足要求的程度</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>预防胜于检查，质量应该规划到可交付成果中</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>质量管理计划是项目管理计划的组成部分</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>质量成本包括预防成本、评估成本、失败成本（内部和外部）</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 过程目标 -->
+                        <div class="mt-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">过程目标</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-goal">
+                                规划质量管理过程的目标是确定适用于项目的质量标准和质量目标，制定实现这些目标的方法和策略。
+                                这一过程确保项目团队和干系人对质量期望达成共识，并为项目质量的管理、执行和控制奠定基础。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第三栏 - 输入输出工具与技术 -->
+                <section>
+                    <!-- 输入 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-input flex items-center">
+                            <i class="fa fa-sign-in mr-2"></i>输入 (Inputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="inputs-list">
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目章程</h3>
+                                <p class="text-xs text-gray-600 mt-1">包含项目的高层级项目描述、产品特征和审批要求</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目管理计划</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括范围管理计划、风险管理计划、相关方参与计划等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目文件</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括假设日志、需求文件、需求跟踪矩阵、风险登记册等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">事业环境因素</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括政府法规、特定行业标准、组织的质量政策、市场条件等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">组织过程资产</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括组织的质量计划模板、历史经验教训、质量控制程序等</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 工具与技术 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-tool flex items-center">
+                            <i class="fa fa-wrench mr-2"></i>工具与技术
+                        </h2>
+                        
+                        <ul class="space-y-2" id="tools-list">
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">专家判断</h3>
+                                <p class="text-xs text-gray-600 mt-1">来自项目质量管理、相关业务领域、法律和合规等方面的专业知识</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据收集</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括标杆对照，将实际或计划的项目实践与可比项目的实践进行对照</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据分析</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括成本效益分析，分析质量要求和质量活动的成本与效益</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">决策</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括多标准决策分析，用于评估质量标准和质量目标的优先级</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据表现</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括流程图、逻辑数据模型、矩阵图和思维导图等</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">测试与检查规划</h3>
+                                <p class="text-xs text-gray-600 mt-1">规划用于确认可交付成果是否符合质量要求的测试和检查方法</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 输出 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5">
+                        <h2 class="text-base font-bold mb-3 text-output flex items-center">
+                            <i class="fa fa-sign-out mr-2"></i>输出 (Outputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="outputs-list">
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">质量管理计划</h3>
+                                <p class="text-xs text-gray-600 mt-1">描述如何实施适用的政策、程序和指南以实现质量目标</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">质量测量指标</h3>
+                                <p class="text-xs text-gray-600 mt-1">专用于描述项目或产品属性，以及控制质量过程将如何验证符合程度</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">项目管理计划更新</h3>
+                                <p class="text-xs text-gray-600 mt-1">可能需要更新的计划包括风险管理计划、范围基准等</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">项目文件更新</h3>
+                                <p class="text-xs text-gray-600 mt-1">可能需要更新的文件包括经验教训登记册、需求跟踪矩阵等</p>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- 应用示例区域 - 页面最下方 -->
+        <section class="bg-card rounded-xl shadow-lg p-5 mb-8">
+            <h2 class="text-lg font-bold mb-4 text-primary flex items-center">
+                <i class="fa fa-briefcase mr-2"></i>应用示例
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 应用示例1 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">软件开发项目</h3>
+                    <p class="text-gray-600">在软件开发中，质量管理包括定义代码质量标准、制定测试计划、实施代码审查流程，以及通过自动化测试确保软件功能符合需求和设计规范，减少缺陷和返工。</p>
+                </div>
+                
+                <!-- 应用示例2 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">制造业项目</h3>
+                    <p class="text-gray-600">制造项目通过设定产品规格、建立生产线质量控制点、实施统计过程控制(SPC)，以及进行成品检验，确保产品符合质量标准，减少废品率和客户投诉。</p>
+                </div>
+                
+                <!-- 应用示例3 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">建筑工程项目</h3>
+                    <p class="text-gray-600">建筑项目的质量管理包括材料质量检验、施工工艺标准制定、第三方质量监督，以及分阶段验收流程，确保建筑符合设计规范和安全标准。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 移动端回到顶部按钮 -->
+        <button id="backToTop" class="fixed bottom-6 right-6 bg-primary text-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center opacity-0 transition-opacity duration-300 md:hidden">
+            <i class="fa fa-arrow-up"></i>
+        </button>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-gray-500 text-xs py-4">
+            <p>© 2025 项目质量管理知识领域</p>
+        </footer>
+    </div>
+
+    <script>
+        // 项目质量管理各子过程的详细数据
+        const processData = {
+            1: {
+                title: "规划质量管理",
+                description: "规划质量管理是识别项目及其可交付成果的质量要求和标准，并书面描述项目将如何证明符合质量要求的过程。本过程的主要作用是，为整个项目中如何管理和确认质量提供指南和方向。",
+                goal: "规划质量管理过程的目标是确定适用于项目的质量标准和质量目标，制定实现这些目标的方法和策略。这一过程确保项目团队和干系人对质量期望达成共识，并为项目质量的管理、执行和控制奠定基础。",
+                keyPoints: [
+                    "质量是内在一系列特性满足要求的程度",
+                    "预防胜于检查，质量应该规划到可交付成果中",
+                    "质量管理计划是项目管理计划的组成部分",
+                    "质量成本包括预防成本、评估成本、失败成本（内部和外部）"
+                ],
+                inputs: [
+                    {
+                        name: "项目章程",
+                        description: "包含项目的高层级项目描述、产品特征和审批要求"
+                    },
+                    {
+                        name: "项目管理计划",
+                        description: "包括范围管理计划、风险管理计划、相关方参与计划等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括假设日志、需求文件、需求跟踪矩阵、风险登记册等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括政府法规、特定行业标准、组织的质量政策、市场条件等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括组织的质量计划模板、历史经验教训、质量控制程序等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自项目质量管理、相关业务领域、法律和合规等方面的专业知识"
+                    },
+                    {
+                        name: "数据收集",
+                        description: "包括标杆对照，将实际或计划的项目实践与可比项目的实践进行对照"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括成本效益分析，分析质量要求和质量活动的成本与效益"
+                    },
+                    {
+                        name: "决策",
+                        description: "包括多标准决策分析，用于评估质量标准和质量目标的优先级"
+                    },
+                    {
+                        name: "数据表现",
+                        description: "包括流程图、逻辑数据模型、矩阵图和思维导图等"
+                    },
+                    {
+                        name: "测试与检查规划",
+                        description: "规划用于确认可交付成果是否符合质量要求的测试和检查方法"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "质量管理计划",
+                        description: "描述如何实施适用的政策、程序和指南以实现质量目标"
+                    },
+                    {
+                        name: "质量测量指标",
+                        description: "专用于描述项目或产品属性，以及控制质量过程将如何验证符合程度"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括风险管理计划、范围基准等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括经验教训登记册、需求跟踪矩阵等"
+                    }
+                ]
+            },
+            2: {
+                title: "管理质量",
+                description: "管理质量是把组织的质量政策用于项目，并将质量管理计划转化为可执行的质量活动的过程。本过程的主要作用是，提高实现质量目标的可能性，以及识别无效过程和导致质量低劣的原因。",
+                goal: "管理质量过程的目标是确保项目遵循质量管理计划，实施质量保证活动，提高过程效率和产品质量。这一过程通过过程分析和审计，确保项目采用的质量标准和实践能够有效交付符合要求的成果。",
+                keyPoints: [
+                    "管理质量有时被称为“质量保证”，但范围更广泛",
+                    "关注过程改进和信心建设，确保项目将满足相关质量标准",
+                    "使用质量管理计划和质量测量指标作为依据",
+                    "包括质量审计，用于确定项目活动是否遵循了组织和项目的政策、过程与程序"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括质量管理计划、范围基准、进度基准、成本基准等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括质量测量指标、质量控制测量结果、风险报告、经验教训登记册等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括组织的质量政策、程序和指南、质量审计报告和经验教训等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括政府法规、行业标准、质量管理体系、市场认知等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "数据收集",
+                        description: "包括核对单，用于确保对常规任务的所有步骤都按计划执行"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括过程分析、根本原因分析(RCA)等，用于识别过程改进机会"
+                    },
+                    {
+                        name: "决策",
+                        description: "包括多标准决策分析，用于评估过程改进建议的优先级"
+                    },
+                    {
+                        name: "数据表现",
+                        description: "包括亲和图、因果图、流程图、直方图、矩阵图、散点图等"
+                    },
+                    {
+                        name: "审计",
+                        description: "质量审计是用于确定项目活动是否遵循了组织和项目的政策、过程与程序的一种结构化的、独立的过程"
+                    },
+                    {
+                        name: "面向X的设计",
+                        description: "一种产品设计方法，旨在优化设计的特定方面(如可靠性、安全性、可制造性等)"
+                    },
+                    {
+                        name: "问题解决",
+                        description: "定义问题、识别根本原因、生成可能的解决方案、选择最佳方案、执行解决方案并验证效果"
+                    },
+                    {
+                        name: "质量改进方法",
+                        description: "包括计划-实施-检查-行动(PDCA)循环、六西格玛、精益等质量改进框架和方法"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "质量报告",
+                        description: "包括质量管理问题、纠正措施建议，以及在控制质量过程中发现的情况的概述"
+                    },
+                    {
+                        name: "测试与评估文件",
+                        description: "包括用于评估质量目标的测试和评估的结果"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "可能需要对项目管理计划、项目文件或产品可交付成果进行变更"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括质量管理计划、范围基准、进度基准、成本基准等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括问题日志、经验教训登记册、风险登记册等"
+                    },
+                    {
+                        name: "组织过程资产更新",
+                        description: "包括完成的质量审计报告、纠正措施文档、质量标准和指南的更新等"
+                    }
+                ]
+            },
+            3: {
+                title: "控制质量",
+                description: "控制质量是为了评估绩效，确保项目输出完整、正确，并满足客户期望，而监督和记录质量管理活动执行结果的过程。本过程的主要作用是，核实项目可交付成果和工作已经达到主要相关方的质量要求，可供最终验收。",
+                goal: "控制质量过程的目标是监督并记录质量活动的执行结果，评估项目输出是否符合质量标准和要求。这一过程通过检查、测试和度量，确保可交付成果质量合格，为最终验收做准备。",
+                keyPoints: [
+                    "关注产品、可交付成果和服务的质量",
+                    "主要关注验收标准，确保输出满足规定的质量要求",
+                    "通过测量、测试和检查来识别过程改进机会和质量缺陷",
+                    "质量控制测量结果是管理质量过程的输入"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括质量管理计划、范围基准等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括质量测量指标、测试与评估文件、需求跟踪矩阵等"
+                    },
+                    {
+                        name: "批准的变更请求",
+                        description: "包括经批准的对可交付成果、产品或服务的修改"
+                    },
+                    {
+                        name: "可交付成果",
+                        description: "项目所生产的独特产品、服务能力或成果"
+                    },
+                    {
+                        name: "工作绩效数据",
+                        description: "包括实际技术性能测量结果、实际质量测量结果、实际进度和成本绩效等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括政府法规、特定行业标准、组织的质量政策等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括质量标准、质量模板、质量控制相关的政策、程序和指南等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "数据收集",
+                        description: "包括核对单、核查表、统计抽样、问卷调查等"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括绩效审查，用于比较实际结果与计划要求，分析偏差"
+                    },
+                    {
+                        name: "检查",
+                        description: "检查是指检验工作产品，以确定是否符合书面标准"
+                    },
+                    {
+                        name: "测试/产品评估",
+                        description: "用于确定产品是否满足需求和规范的正式或非正式的测试"
+                    },
+                    {
+                        name: "数据表现",
+                        description: "包括因果图、控制图、直方图、帕累托图、散点图等"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "质量控制测量结果",
+                        description: "对质量控制活动的结果的书面记录，用于评估项目的质量绩效"
+                    },
+                    {
+                        name: "确认的可交付成果",
+                        description: "经过控制质量过程检验的可交付成果，证明其符合质量要求"
+                    },
+                    {
+                        name: "工作绩效信息",
+                        description: "包括与质量标准的符合程度、批准的变更请求的实施状态等"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "可能需要对有缺陷的可交付成果进行修复或返工的变更请求"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括质量管理计划、范围基准等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括问题日志、经验教训登记册、测试与评估文件等"
+                    }
+                ]
+            }
+        };
+        
+        // 获取DOM元素
+        const processItems = document.querySelectorAll('.process-item');
+        const processSelect = document.getElementById('process-select');
+        const processTitle = document.getElementById('process-title');
+        const processDescription = document.getElementById('process-description');
+        const processGoal = document.getElementById('process-goal');
+        const keyPointsList = document.getElementById('key-points-list');
+        const inputsList = document.getElementById('inputs-list');
+        const toolsList = document.getElementById('tools-list');
+        const outputsList = document.getElementById('outputs-list');
+        const backToTopButton = document.getElementById('backToTop');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        
+        // 为过程项添加点击事件
+        processItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const processId = item.getAttribute('data-process');
+                switchProcess(processId);
+            });
+        });
+        
+        // 为移动端下拉菜单添加事件
+        processSelect.addEventListener('change', () => {
+            const processId = processSelect.value;
+            switchProcess(processId);
+        });
+        
+        // 切换过程的通用函数
+        function switchProcess(processId) {
+            // 更新下拉菜单选中状态
+            processSelect.value = processId;
+            
+            // 移除所有过程项的active类
+            processItems.forEach(i => i.classList.remove('active'));
+            
+            // 为对应过程项添加active类
+            const activeItem = document.querySelector(`.process-item[data-process="${processId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+                // 在桌面端滚动到选中项
+                if (window.innerWidth >= 1024) {
+                    activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+            
+            // 获取过程数据
+            const data = processData[processId];
+            
+            if (data) {
+                // 更新过程详情
+                updateProcessDetails(data);
+                
+                // 在移动端滚动到顶部
+                if (window.innerWidth < 1024) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+        }
+        
+        // 更新过程详情
+        function updateProcessDetails(data) {
+            // 添加淡入动画类
+            processTitle.classList.add('fade-in');
+            processDescription.classList.add('fade-in');
+            processGoal.classList.add('fade-in');
+            keyPointsList.classList.add('fade-in');
+            inputsList.classList.add('fade-in');
+            toolsList.classList.add('fade-in');
+            outputsList.classList.add('fade-in');
+            
+            // 更新标题、描述和目标
+            processTitle.textContent = data.title;
+            processDescription.textContent = data.description;
+            processGoal.textContent = data.goal;
+            
+            // 更新关键要点
+            updateList(keyPointsList, data.keyPoints, 'check-circle');
+            
+            // 更新输入
+            updateITTOList(inputsList, data.inputs);
+            
+            // 更新工具与技术
+            updateITTOList(toolsList, data.tools);
+            
+            // 更新输出
+            updateITTOList(outputsList, data.outputs);
+            
+            // 移除动画类，以便下次点击时可以重新触发
+            setTimeout(() => {
+                processTitle.classList.remove('fade-in');
+                processDescription.classList.remove('fade-in');
+                processGoal.classList.remove('fade-in');
+                keyPointsList.classList.remove('fade-in');
+                inputsList.classList.remove('fade-in');
+                toolsList.classList.remove('fade-in');
+                outputsList.classList.remove('fade-in');
+            }, 500);
+        }
+        
+        // 更新普通列表
+        function updateList(listElement, items, iconClass) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `
+                    <i class="fa fa-${iconClass} text-primary mt-1 mr-2"></i>
+                    <span>${item}</span>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 更新ITTO列表
+        function updateITTOList(listElement, items) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = listElement.parentElement.classList.contains('text-input') 
+                    ? 'p-3 bg-input/10 rounded-lg border border-input/20'
+                    : listElement.parentElement.classList.contains('text-tool')
+                        ? 'p-3 bg-tool/10 rounded-lg border border-tool/20'
+                        : 'p-3 bg-output/10 rounded-lg border border-output/20';
+                
+                li.innerHTML = `
+                    <h3 class="font-semibold text-sm">${item.name}</h3>
+                    <p class="text-xs text-gray-600 mt-1">${item.description}</p>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 回到顶部按钮逻辑
+        window.addEventListener('scroll', () => {
+            // 更新滚动指示器
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            scrollIndicator.style.width = scrolled + "%";
+            
+            // 显示/隐藏回到顶部按钮
+            if (winScroll > 300) {
+                backToTopButton.style.opacity = "1";
+            } else {
+                backToTopButton.style.opacity = "0";
+            }
+        });
+        
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // 初始化
+        window.addEventListener('load', () => {
+            // 确保初始显示正确的过程
+            switchProcess('1');
+        });
+    </script>
+</body>
+</html>
+    

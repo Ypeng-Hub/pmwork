@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>项目采购管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        input: '#FF7D00',      // 输入 - 橙色
+                        tool: '#00B42A',       // 工具与技术 - 绿色
+                        output: '#8600FF',     // 输出 - 紫色
+                        process: '#1890FF',    // 过程 - 蓝色
+                        card: 'rgba(255, 255, 255, 0.95)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #f0f7ff 0%, #e6f0ff 100%);
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .process-item {
+                transition: all 0.3s ease;
+            }
+            .process-item.active {
+                border-color: #165DFF;
+                background-color: rgba(22, 93, 255, 0.05);
+                transform: translateX(5px);
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .scroll-indicator {
+                height: 4px;
+                background-color: #165DFF;
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 50;
+                width: 0%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-custom min-h-screen font-sans text-gray-800">
+    <!-- 滚动进度指示器 -->
+    <div class="scroll-indicator" id="scrollIndicator"></div>
+    
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-6 max-w-5xl">
+        
+        <!-- 头部区域 -->
+        <header class="text-center mb-6">
+            <h1 class="text-[clamp(1.5rem,5vw,2.2rem)] font-bold text-primary mb-3 text-shadow">项目采购管理子过程的ITTO</h1>
+            <p class="text-[clamp(0.9rem,2vw,1.1rem)] text-gray-600">
+                项目采购管理的各个子过程，以及每个过程的输入、工具与技术和输出
+            </p>
+        </header>
+        
+        <!-- 移动端过程选择器 -->
+        <div class="md:hidden mb-6 bg-card rounded-xl shadow-md p-4">
+            <label for="process-select" class="block text-sm font-medium text-gray-700 mb-2">选择过程:</label>
+            <select id="process-select" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                <option value="1">1. 规划采购管理</option>
+                <option value="2">2. 实施采购</option>
+                <option value="3">3. 控制采购</option>
+                <option value="4">4. 结束采购</option>
+            </select>
+        </div>
+        
+        <!-- 主要内容区域 -->
+        <main class="space-y-6 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 第一栏 - 过程列表 (桌面端) -->
+                <section class="hidden lg:block">
+                    <div class="bg-card rounded-xl shadow-lg p-5 h-full sticky top-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-shopping-cart mr-2"></i>项目采购管理子过程
+                        </h2>
+                        
+                        <!-- 过程列表滚动区域 -->
+                        <div class="max-h-[500px] overflow-y-auto pr-2 space-y-2">
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer active" data-process="1">
+                                <h3 class="font-bold text-process">1. 规划采购管理</h3>
+                                <p class="text-xs text-gray-600 mt-1">记录项目采购决策、明确采购方法、识别潜在卖方的过程</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="2">
+                                <h3 class="font-bold text-process">2. 实施采购</h3>
+                                <p class="text-xs text-gray-600 mt-1">获取卖方应答、选择卖方并授予合同的过程</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="3">
+                                <h3 class="font-bold text-process">3. 控制采购</h3>
+                                <p class="text-xs text-gray-600 mt-1">管理采购关系、监督合同绩效、实施变更和纠正措施的过程</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="4">
+                                <h3 class="font-bold text-process">4. 结束采购</h3>
+                                <p class="text-xs text-gray-600 mt-1">完成单次项目采购的过程</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 图例 -->
+                        <div class="bg-gray-50 p-3 rounded-lg mt-4">
+                            <h3 class="font-semibold mb-2 text-xs">图例说明</h3>
+                            <div class="space-y-1">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-input rounded mr-2"></div>
+                                    <span class="text-xs">输入 (Inputs)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-tool rounded mr-2"></div>
+                                    <span class="text-xs">工具与技术</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-output rounded mr-2"></div>
+                                    <span class="text-xs">输出 (Outputs)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第二栏 - 过程详情 -->
+                <section>
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-file-text-o mr-2"></i>过程详情
+                        </h2>
+                        
+                        <!-- 过程描述 -->
+                        <div class="mb-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700" id="process-title">规划采购管理</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-description">
+                                规划采购管理是记录项目采购决策、明确采购方法、识别潜在卖方的过程。本过程的主要作用是，确定是否从项目外部获取货物和服务，如果是，则还要确定将在什么时间、以什么方式获取什么货物和服务。
+                                本过程仅开展一次或仅在项目的预定义点开展。
+                            </p>
+                        </div>
+                        
+                        <!-- 关键要点 -->
+                        <div>
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">关键要点</h3>
+                            <ul class="space-y-2 text-sm" id="key-points-list">
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>采购规划应考虑项目的所有需求，包括内部能力和外部采购选项</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>需要决定哪些产品、服务或成果需要从外部采购，哪些可以由项目团队自行提供</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>采购管理计划应详细说明如何管理从编制采购文件到合同收尾的各个采购过程</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>应考虑合同类型（固定总价、成本补偿、时间和材料等）对采购的影响</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 过程目标 -->
+                        <div class="mt-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">过程目标</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-goal">
+                                规划采购管理过程的目标是制定一份全面的采购管理计划，确定项目中哪些部分需要从外部采购，并制定相应的采购策略和方法。
+                                这一过程确保采购活动与项目目标保持一致，并最大限度地满足项目需求。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第三栏 - 输入输出工具与技术 -->
+                <section>
+                    <!-- 输入 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-input flex items-center">
+                            <i class="fa fa-sign-in mr-2"></i>输入 (Inputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="inputs-list">
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目章程</h3>
+                                <p class="text-xs text-gray-600 mt-1">包含项目目的、目标以及高层级的需求，可用于确定采购的必要性</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目管理计划</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括范围管理计划、质量管理计划、资源管理计划、范围基准等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目文件</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括需求文件、风险登记册、活动资源需求、项目进度计划等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">事业环境因素</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括市场条件、可从外部获得的产品、服务和成果、采购法规等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">组织过程资产</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括采购政策、程序和指南、合同类型、历史信息和经验教训等</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 工具与技术 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-tool flex items-center">
+                            <i class="fa fa-wrench mr-2"></i>工具与技术
+                        </h2>
+                        
+                        <ul class="space-y-2" id="tools-list">
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">专家判断</h3>
+                                <p class="text-xs text-gray-600 mt-1">来自采购领域、法律领域、相关职能部门的专业知识和经验</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据收集</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括市场调研，了解市场上可提供所需产品、服务或成果的卖方</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据分析</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括自制或外购分析，用于确定某项工作最好由项目团队自行完成还是需要从外部采购</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">来源选择分析</h3>
+                                <p class="text-xs text-gray-600 mt-1">用于评估潜在卖方的方法，可包括定性和定量分析</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">会议</h3>
+                                <p class="text-xs text-gray-600 mt-1">与项目团队成员、相关方举行会议，规划采购管理活动</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 输出 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5">
+                        <h2 class="text-base font-bold mb-3 text-output flex items-center">
+                            <i class="fa fa-sign-out mr-2"></i>输出 (Outputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="outputs-list">
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">采购管理计划</h3>
+                                <p class="text-xs text-gray-600 mt-1">描述如何管理从编制采购文件到合同收尾的各个采购过程</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">采购策略</h3>
+                                <p class="text-xs text-gray-600 mt-1">描述将如何进行采购，包括合同类型、采购阶段等</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">招标文件</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括投标邀请书、建议书邀请书、报价邀请书等，用于向潜在卖方征求建议书</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">采购工作说明书</h3>
+                                <p class="text-xs text-gray-600 mt-1">详细描述拟采购的产品、服务或成果，以便潜在卖方确定是否有能力提供</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">供方选择标准</h3>
+                                <p class="text-xs text-gray-600 mt-1">用于评估卖方建议书的一组标准，可包括价格、技术能力、经验等</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">项目文件更新</h3>
+                                <p class="text-xs text-gray-600 mt-1">可能需要更新的文件包括需求文件、风险登记册、相关方登记册等</p>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- 应用示例区域 - 页面最下方 -->
+        <section class="bg-card rounded-xl shadow-lg p-5 mb-8">
+            <h2 class="text-lg font-bold mb-4 text-primary flex items-center">
+                <i class="fa fa-briefcase mr-2"></i>应用示例
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 应用示例1 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">软件开发外包</h3>
+                    <p class="text-gray-600">某公司开发新系统时，通过采购管理过程选择外包开发团队，制定明确的SLA，监控开发进度和质量，并在项目结束时完成合同收尾和成果验收。</p>
+                </div>
+                
+                <!-- 应用示例2 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">设备采购</h3>
+                    <p class="text-gray-600">制造业项目需要新的生产设备，通过规范的采购流程，从需求分析、供应商筛选、招投标、合同签订到设备安装验收，确保获得高性价比的设备。</p>
+                </div>
+                
+                <!-- 应用示例3 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">咨询服务采购</h3>
+                    <p class="text-gray-600">企业实施变革项目时，需要外部咨询服务，通过采购管理明确咨询范围、 deliverables和验收标准，有效管理咨询过程，确保获得预期的专业支持。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 移动端回到顶部按钮 -->
+        <button id="backToTop" class="fixed bottom-6 right-6 bg-primary text-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center opacity-0 transition-opacity duration-300 md:hidden">
+            <i class="fa fa-arrow-up"></i>
+        </button>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-gray-500 text-xs py-4">
+            <p>© 2025 项目采购管理知识领域</p>
+        </footer>
+    </div>
+
+    <script>
+        // 项目采购管理各子过程的详细数据
+        const processData = {
+            1: {
+                title: "规划采购管理",
+                description: "规划采购管理是记录项目采购决策、明确采购方法、识别潜在卖方的过程。本过程的主要作用是，确定是否从项目外部获取货物和服务，如果是，则还要确定将在什么时间、以什么方式获取什么货物和服务。本过程仅开展一次或仅在项目的预定义点开展。",
+                goal: "规划采购管理过程的目标是制定一份全面的采购管理计划，确定项目中哪些部分需要从外部采购，并制定相应的采购策略和方法。这一过程确保采购活动与项目目标保持一致，并最大限度地满足项目需求。",
+                keyPoints: [
+                    "采购规划应考虑项目的所有需求，包括内部能力和外部采购选项",
+                    "需要决定哪些产品、服务或成果需要从外部采购，哪些可以由项目团队自行提供",
+                    "采购管理计划应详细说明如何管理从编制采购文件到合同收尾的各个采购过程",
+                    "应考虑合同类型（固定总价、成本补偿、时间和材料等）对采购的影响"
+                ],
+                inputs: [
+                    {
+                        name: "项目章程",
+                        description: "包含项目目的、目标以及高层级的需求，可用于确定采购的必要性"
+                    },
+                    {
+                        name: "项目管理计划",
+                        description: "包括范围管理计划、质量管理计划、资源管理计划、范围基准等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括需求文件、风险登记册、活动资源需求、项目进度计划等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括市场条件、可从外部获得的产品、服务和成果、采购法规等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括采购政策、程序和指南、合同类型、历史信息和经验教训等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自采购领域、法律领域、相关职能部门的专业知识和经验"
+                    },
+                    {
+                        name: "数据收集",
+                        description: "包括市场调研，了解市场上可提供所需产品、服务或成果的卖方"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括自制或外购分析，用于确定某项工作最好由项目团队自行完成还是需要从外部采购"
+                    },
+                    {
+                        name: "来源选择分析",
+                        description: "用于评估潜在卖方的方法，可包括定性和定量分析"
+                    },
+                    {
+                        name: "会议",
+                        description: "与项目团队成员、相关方举行会议，规划采购管理活动"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "采购管理计划",
+                        description: "描述如何管理从编制采购文件到合同收尾的各个采购过程"
+                    },
+                    {
+                        name: "采购策略",
+                        description: "描述将如何进行采购，包括合同类型、采购阶段等"
+                    },
+                    {
+                        name: "招标文件",
+                        description: "包括投标邀请书、建议书邀请书、报价邀请书等，用于向潜在卖方征求建议书"
+                    },
+                    {
+                        name: "采购工作说明书",
+                        description: "详细描述拟采购的产品、服务或成果，以便潜在卖方确定是否有能力提供"
+                    },
+                    {
+                        name: "供方选择标准",
+                        description: "用于评估卖方建议书的一组标准，可包括价格、技术能力、经验等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括需求文件、风险登记册、相关方登记册等"
+                    }
+                ]
+            },
+            2: {
+                title: "实施采购",
+                description: "实施采购是获取卖方应答、选择卖方并授予合同的过程。本过程的主要作用是，选定合格卖方并签署关于货物或服务交付的法律协议。本过程应根据需要在整个项目期间定期开展。",
+                goal: "实施采购过程的目标是按照采购计划获取合适的卖方资源，通过公平、透明的选择过程，选择最能满足项目需求的卖方，并签订具有法律约束力的合同，为项目的成功实施提供外部资源保障。",
+                keyPoints: [
+                    "实施采购过程需要根据采购管理计划和采购策略执行，确保采购活动的合规性",
+                    "应采用公平、透明的方式选择卖方，以获得最佳价值和质量",
+                    "合同是约束买卖双方的法律文件，应明确双方的权利、义务、交付物和验收标准",
+                    "实施采购后，项目团队需要与选定的卖方建立良好的工作关系，确保顺利合作"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括采购管理计划、范围基准等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括采购工作说明书、供方选择标准、卖方建议书、风险登记册等"
+                    },
+                    {
+                        name: "采购文档",
+                        description: "包括招标文件、采购工作说明书、供方选择标准等"
+                    },
+                    {
+                        name: "卖方建议书",
+                        description: "卖方对招标文件的应答，说明其提供产品、服务或成果的能力和意愿"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括市场条件、可从外部获得的产品、服务和成果、采购法规等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括采购政策、程序和指南、合格卖方清单、历史信息和经验教训等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自采购领域、法律领域、相关职能部门的专业知识和经验，用于评估卖方建议书和选择卖方"
+                    },
+                    {
+                        name: "广告",
+                        description: "在相关媒体上发布采购信息，以吸引潜在卖方"
+                    },
+                    {
+                        name: "投标人会议",
+                        description: "在提交建议书之前，与潜在卖方举行的会议，以确保所有潜在卖方对采购要求有清楚且一致的理解"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括建议书评估，用于对卖方建议书进行评分和排序"
+                    },
+                    {
+                        name: "人际关系与团队技能",
+                        description: "包括谈判，用于就合同条款和条件与选定的卖方达成共识，形成双方均可执行的协议"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "选定的卖方",
+                        description: "被选中提供合同规定的产品、服务或成果的卖方"
+                    },
+                    {
+                        name: "协议",
+                        description: "用于明确买卖双方权利和义务的法律文件，包括合同条款、价格、交付日期等"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "在实施采购过程中，可能需要对项目管理计划或项目文件进行变更"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括采购管理计划、进度基准、成本基准等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括采购文档、风险登记册、相关方登记册、经验教训登记册等"
+                    }
+                ]
+            },
+            3: {
+                title: "控制采购",
+                description: "控制采购是管理采购关系、监督合同绩效、实施变更和纠正措施的过程。本过程的主要作用是，确保买卖双方履行合同义务，满足项目需求。本过程需要在整个项目期间开展。",
+                goal: "控制采购过程的目标是确保卖方按照合同约定提供产品、服务或成果，同时保护买方的利益。通过有效的合同管理和绩效监督，及时发现并解决采购过程中的问题，确保采购目标的实现。",
+                keyPoints: [
+                    "控制采购需要持续监督卖方的绩效，确保其符合合同要求",
+                    "应建立有效的沟通机制，及时解决采购过程中出现的问题和争议",
+                    "合同变更需要遵循正式的变更控制程序，确保变更的合理性和双方的共识",
+                    "需要对采购绩效进行记录和报告，为项目决策提供依据"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括采购管理计划、范围基准、进度基准、成本基准等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括合同、卖方绩效报告、批准的变更请求、工作绩效数据等"
+                    },
+                    {
+                        name: "协议",
+                        description: "与卖方签订的法律文件，规定了双方的权利和义务"
+                    },
+                    {
+                        name: "工作绩效数据",
+                        description: "包括与合同要求相关的卖方成果、已付金额、卖方绩效等数据"
+                    },
+                    {
+                        name: "批准的变更请求",
+                        description: "包括对合同条款和条件的修改、采购工作说明书的变更等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自采购领域、法律领域、相关职能部门的专业知识和经验，用于评估卖方绩效和解决合同问题"
+                    },
+                    {
+                        name: "索赔管理",
+                        description: "用于处理买卖双方之间的争议和索赔"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括绩效审查、挣值分析、趋势分析等，用于评估卖方的绩效和采购过程的有效性"
+                    },
+                    {
+                        name: "检查",
+                        description: "对卖方提供的产品、服务或成果进行检查，确保其符合合同要求"
+                    },
+                    {
+                        name: "审计",
+                        description: "对采购过程进行结构化审查，以确保采购过程的合规性和有效性"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "工作绩效信息",
+                        description: "包括卖方绩效情况、合同履行情况、已发生的成本、已完成的工作等信息"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "可能需要对合同或项目管理计划进行变更，以解决采购过程中出现的问题"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括采购管理计划、进度基准、成本基准等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括合同、卖方绩效报告、风险登记册、经验教训登记册等"
+                    },
+                    {
+                        name: "组织过程资产更新",
+                        description: "包括采购文档、经验教训、卖方绩效评估等"
+                    }
+                ]
+            },
+            4: {
+                title: "结束采购",
+                description: "结束采购是完成单次项目采购的过程。本过程的主要作用是，确认全部工作和可交付成果均可接受，最终izing采购协议，以及有关资料归档。本过程仅在每个采购合同结束时开展。",
+                goal: "结束采购过程的目标是正式完成采购合同，确认卖方已完全履行合同义务，所有可交付成果均已验收，双方的权利和义务已终止，并将采购相关文件归档，为未来的采购活动提供参考。",
+                keyPoints: [
+                    "结束采购应在确认卖方已完全履行合同义务，所有可交付成果均已验收后进行",
+                    "应按照合同条款和条件，完成最终付款和结算",
+                    "需要对采购过程和卖方绩效进行总结评估，记录经验教训",
+                    "所有采购相关文件应整理归档，以备将来参考和审计"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括采购管理计划等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括合同文件、采购文档、卖方绩效报告、验收文件等"
+                    },
+                    {
+                        name: "协议",
+                        description: "与卖方签订的法律文件，规定了双方的权利和义务"
+                    },
+                    {
+                        name: "采购文档",
+                        description: "包括招标文件、卖方建议书、合同、验收报告等所有与采购相关的文件"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自采购领域、法律领域、相关职能部门的专业知识和经验，用于评估采购成果和处理合同收尾事宜"
+                    },
+                    {
+                        name: "协商解决",
+                        description: "用于解决采购过程中可能遗留的任何争议"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括采购审计，用于对采购过程进行结构化审查，识别成功经验和改进机会"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "结束的采购",
+                        description: "已完成所有合同义务的采购，买卖双方的权利和义务已终止"
+                    },
+                    {
+                        name: "组织过程资产更新",
+                        description: "包括采购文件、可交付成果验收文件、经验教训登记册、卖方绩效评估等"
+                    }
+                ]
+            }
+        };
+        
+        // 获取DOM元素
+        const processItems = document.querySelectorAll('.process-item');
+        const processSelect = document.getElementById('process-select');
+        const processTitle = document.getElementById('process-title');
+        const processDescription = document.getElementById('process-description');
+        const processGoal = document.getElementById('process-goal');
+        const keyPointsList = document.getElementById('key-points-list');
+        const inputsList = document.getElementById('inputs-list');
+        const toolsList = document.getElementById('tools-list');
+        const outputsList = document.getElementById('outputs-list');
+        const backToTopButton = document.getElementById('backToTop');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        
+        // 为过程项添加点击事件
+        processItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const processId = item.getAttribute('data-process');
+                switchProcess(processId);
+            });
+        });
+        
+        // 为移动端下拉菜单添加事件
+        processSelect.addEventListener('change', () => {
+            const processId = processSelect.value;
+            switchProcess(processId);
+        });
+        
+        // 切换过程的通用函数
+        function switchProcess(processId) {
+            // 更新下拉菜单选中状态
+            processSelect.value = processId;
+            
+            // 移除所有过程项的active类
+            processItems.forEach(i => i.classList.remove('active'));
+            
+            // 为对应过程项添加active类
+            const activeItem = document.querySelector(`.process-item[data-process="${processId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+                // 在桌面端滚动到选中项
+                if (window.innerWidth >= 1024) {
+                    activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+            
+            // 获取过程数据
+            const data = processData[processId];
+            
+            if (data) {
+                // 更新过程详情
+                updateProcessDetails(data);
+                
+                // 在移动端滚动到顶部
+                if (window.innerWidth < 1024) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+        }
+        
+        // 更新过程详情
+        function updateProcessDetails(data) {
+            // 添加淡入动画类
+            processTitle.classList.add('fade-in');
+            processDescription.classList.add('fade-in');
+            processGoal.classList.add('fade-in');
+            keyPointsList.classList.add('fade-in');
+            inputsList.classList.add('fade-in');
+            toolsList.classList.add('fade-in');
+            outputsList.classList.add('fade-in');
+            
+            // 更新标题、描述和目标
+            processTitle.textContent = data.title;
+            processDescription.textContent = data.description;
+            processGoal.textContent = data.goal;
+            
+            // 更新关键要点
+            updateList(keyPointsList, data.keyPoints, 'check-circle');
+            
+            // 更新输入
+            updateITTOList(inputsList, data.inputs);
+            
+            // 更新工具与技术
+            updateITTOList(toolsList, data.tools);
+            
+            // 更新输出
+            updateITTOList(outputsList, data.outputs);
+            
+            // 移除动画类，以便下次点击时可以重新触发
+            setTimeout(() => {
+                processTitle.classList.remove('fade-in');
+                processDescription.classList.remove('fade-in');
+                processGoal.classList.remove('fade-in');
+                keyPointsList.classList.remove('fade-in');
+                inputsList.classList.remove('fade-in');
+                toolsList.classList.remove('fade-in');
+                outputsList.classList.remove('fade-in');
+            }, 500);
+        }
+        
+        // 更新普通列表
+        function updateList(listElement, items, iconClass) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `
+                    <i class="fa fa-${iconClass} text-primary mt-1 mr-2"></i>
+                    <span>${item}</span>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 更新ITTO列表
+        function updateITTOList(listElement, items) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = listElement.parentElement.classList.contains('text-input') 
+                    ? 'p-3 bg-input/10 rounded-lg border border-input/20'
+                    : listElement.parentElement.classList.contains('text-tool')
+                        ? 'p-3 bg-tool/10 rounded-lg border border-tool/20'
+                        : 'p-3 bg-output/10 rounded-lg border border-output/20';
+                
+                li.innerHTML = `
+                    <h3 class="font-semibold text-sm">${item.name}</h3>
+                    <p class="text-xs text-gray-600 mt-1">${item.description}</p>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 回到顶部按钮逻辑
+        window.addEventListener('scroll', () => {
+            // 更新滚动指示器
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            scrollIndicator.style.width = scrolled + "%";
+            
+            // 显示/隐藏回到顶部按钮
+            if (winScroll > 300) {
+                backToTopButton.style.opacity = "1";
+            } else {
+                backToTopButton.style.opacity = "0";
+            }
+        });
+        
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // 初始化
+        window.addEventListener('load', () => {
+            // 确保初始显示正确的过程
+            switchProcess('1');
+        });
+    </script>
+</body>
+</html>
+    

@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>项目进度管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        input: '#FF7D00',      // 输入 - 橙色
+                        tool: '#00B42A',       // 工具与技术 - 绿色
+                        output: '#8600FF',     // 输出 - 紫色
+                        process: '#1890FF',    // 过程 - 蓝色
+                        card: 'rgba(255, 255, 255, 0.95)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #f0f7ff 0%, #e6f0ff 100%);
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .process-item {
+                transition: all 0.3s ease;
+            }
+            .process-item.active {
+                border-color: #165DFF;
+                background-color: rgba(22, 93, 255, 0.05);
+                transform: translateX(5px);
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .scroll-indicator {
+                height: 4px;
+                background-color: #165DFF;
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 50;
+                width: 0%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-custom min-h-screen font-sans text-gray-800">
+    <!-- 滚动进度指示器 -->
+    <div class="scroll-indicator" id="scrollIndicator"></div>
+    
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-6 max-w-5xl">
+        
+        <!-- 头部区域 -->
+        <header class="text-center mb-6">
+            <h1 class="text-[clamp(1.5rem,5vw,2.2rem)] font-bold text-primary mb-3 text-shadow">项目进度管理子过程的ITTO</h1>
+            <p class="text-[clamp(0.9rem,2vw,1.1rem)] text-gray-600">
+                项目进度管理的各个子过程，以及每个过程的输入、工具与技术和输出
+            </p>
+        </header>
+        
+        <!-- 移动端过程选择器 -->
+        <div class="md:hidden mb-6 bg-card rounded-xl shadow-md p-4">
+            <label for="process-select" class="block text-sm font-medium text-gray-700 mb-2">选择过程:</label>
+            <select id="process-select" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                <option value="1">1. 规划进度管理</option>
+                <option value="2">2. 定义活动</option>
+                <option value="3">3. 排列活动顺序</option>
+                <option value="4">4. 估算活动持续时间</option>
+                <option value="5">5. 制定进度计划</option>
+                <option value="6">6. 控制进度</option>
+            </select>
+        </div>
+        
+        <!-- 主要内容区域 -->
+        <main class="space-y-6 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 第一栏 - 过程列表 (桌面端) -->
+                <section class="hidden lg:block">
+                    <div class="bg-card rounded-xl shadow-lg p-5 h-full sticky top-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-clock-o mr-2"></i>项目进度管理子过程
+                        </h2>
+                        
+                        <!-- 过程列表滚动区域 -->
+                        <div class="max-h-[500px] overflow-y-auto pr-2 space-y-2">
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer active" data-process="1">
+                                <h3 class="font-bold text-process">1. 规划进度管理</h3>
+                                <p class="text-xs text-gray-600 mt-1">为规划、编制、管理、执行和控制项目进度而制定政策、程序和文档</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="2">
+                                <h3 class="font-bold text-process">2. 定义活动</h3>
+                                <p class="text-xs text-gray-600 mt-1">识别和记录为完成项目可交付成果而需采取的具体行动</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="3">
+                                <h3 class="font-bold text-process">3. 排列活动顺序</h3>
+                                <p class="text-xs text-gray-600 mt-1">识别和记录项目活动之间的关系</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="4">
+                                <h3 class="font-bold text-process">4. 估算活动持续时间</h3>
+                                <p class="text-xs text-gray-600 mt-1">根据资源估算的结果，估算完成每项活动所需的工作时段数</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="5">
+                                <h3 class="font-bold text-process">5. 制定进度计划</h3>
+                                <p class="text-xs text-gray-600 mt-1">分析活动顺序、持续时间、资源需求和进度制约因素，创建项目进度模型</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="6">
+                                <h3 class="font-bold text-process">6. 控制进度</h3>
+                                <p class="text-xs text-gray-600 mt-1">监督项目状态，以更新项目进度，管理进度基准变更</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 图例 -->
+                        <div class="bg-gray-50 p-3 rounded-lg mt-4">
+                            <h3 class="font-semibold mb-2 text-xs">图例说明</h3>
+                            <div class="space-y-1">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-input rounded mr-2"></div>
+                                    <span class="text-xs">输入 (Inputs)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-tool rounded mr-2"></div>
+                                    <span class="text-xs">工具与技术</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-output rounded mr-2"></div>
+                                    <span class="text-xs">输出 (Outputs)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第二栏 - 过程详情 -->
+                <section>
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-file-text-o mr-2"></i>过程详情
+                        </h2>
+                        
+                        <!-- 过程描述 -->
+                        <div class="mb-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700" id="process-title">规划进度管理</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-description">
+                                规划进度管理是为规划、编制、管理、执行和控制项目进度而制定政策、程序和文档的过程。
+                                本过程的主要作用是，为如何在整个项目期间管理项目进度提供指南和方向。
+                            </p>
+                        </div>
+                        
+                        <!-- 关键要点 -->
+                        <div>
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">关键要点</h3>
+                            <ul class="space-y-2 text-sm" id="key-points-list">
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>进度管理计划是项目管理计划的组成部分</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>确定了制定和控制项目进度的方法论和工具</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>建立了项目进度模型的制定方法和进度基准的维护方式</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>明确了进度绩效测量指标和进度变更控制程序</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 过程目标 -->
+                        <div class="mt-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">过程目标</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-goal">
+                                规划进度管理过程的主要目标是建立一个框架，指导后续的所有进度管理活动。
+                                这一过程确保项目团队和干系人对进度管理的方法、工具和期望达成共识，
+                                为有效的进度管理奠定基础。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第三栏 - 输入输出工具与技术 -->
+                <section>
+                    <!-- 输入 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-input flex items-center">
+                            <i class="fa fa-sign-in mr-2"></i>输入 (Inputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="inputs-list">
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目章程</h3>
+                                <p class="text-xs text-gray-600 mt-1">包含项目概述和项目审批要求，可提供项目里程碑信息</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目管理计划</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括范围管理计划、开发方法等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">事业环境因素</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括组织文化和结构、团队资源可用性和技能、进度计划工具等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">组织过程资产</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括历史信息、进度控制工具、进度管理相关政策等</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 工具与技术 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-tool flex items-center">
+                            <i class="fa fa-wrench mr-2"></i>工具与技术
+                        </h2>
+                        
+                        <ul class="space-y-2" id="tools-list">
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">专家判断</h3>
+                                <p class="text-xs text-gray-600 mt-1">来自项目管理、相关行业、特定技术领域等方面的专业知识</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据分析</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括备选方案分析，评估进度计划方法和工具的选择</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">会议</h3>
+                                <p class="text-xs text-gray-600 mt-1">与项目团队、发起人、客户等干系人举行的规划会议</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 输出 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5">
+                        <h2 class="text-base font-bold mb-3 text-output flex items-center">
+                            <i class="fa fa-sign-out mr-2"></i>输出 (Outputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="outputs-list">
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">进度管理计划</h3>
+                                <p class="text-xs text-gray-600 mt-1">确定制定、编制、管理、执行和控制项目进度的准则和活动</p>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- 应用示例区域 - 页面最下方 -->
+        <section class="bg-card rounded-xl shadow-lg p-5 mb-8">
+            <h2 class="text-lg font-bold mb-4 text-primary flex items-center">
+                <i class="fa fa-briefcase mr-2"></i>应用示例
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 应用示例1 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">软件开发项目</h3>
+                    <p class="text-gray-600">在敏捷软件开发中，团队通过迭代计划定义活动，使用看板排列任务顺序，估算故事点来确定持续时间，通过每日站会控制进度，确保按期交付产品增量。</p>
+                </div>
+                
+                <!-- 应用示例2 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">活动策划项目</h3>
+                    <p class="text-gray-600">活动策划中，团队需要明确定义场地预订、嘉宾邀请等活动，确定这些活动的先后顺序，估算每项活动所需时间，制定详细日程表，并持续监控进度以确保活动顺利进行。</p>
+                </div>
+                
+                <!-- 应用示例3 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">产品发布项目</h3>
+                    <p class="text-gray-600">新产品发布项目通过定义研发、测试、市场推广等活动，确定依赖关系，使用关键路径法识别最长活动序列，设置里程碑，并通过定期评审控制进度以确保按时发布。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 移动端回到顶部按钮 -->
+        <button id="backToTop" class="fixed bottom-6 right-6 bg-primary text-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center opacity-0 transition-opacity duration-300 md:hidden">
+            <i class="fa fa-arrow-up"></i>
+        </button>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-gray-500 text-xs py-4">
+            <p>© 2025 项目进度管理知识领域</p>
+        </footer>
+    </div>
+
+    <script>
+        // 项目进度管理各子过程的详细数据
+        const processData = {
+            1: {
+                title: "规划进度管理",
+                description: "规划进度管理是为规划、编制、管理、执行和控制项目进度而制定政策、程序和文档的过程。本过程的主要作用是，为如何在整个项目期间管理项目进度提供指南和方向。",
+                goal: "规划进度管理过程的主要目标是建立一个框架，指导后续的所有进度管理活动。这一过程确保项目团队和干系人对进度管理的方法、工具和期望达成共识，为有效的进度管理奠定基础。",
+                keyPoints: [
+                    "进度管理计划是项目管理计划的组成部分",
+                    "确定了制定和控制项目进度的方法论和工具",
+                    "建立了项目进度模型的制定方法和进度基准的维护方式",
+                    "明确了进度绩效测量指标和进度变更控制程序"
+                ],
+                inputs: [
+                    {
+                        name: "项目章程",
+                        description: "包含项目概述和项目审批要求，可提供项目里程碑信息"
+                    },
+                    {
+                        name: "项目管理计划",
+                        description: "包括范围管理计划、开发方法等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括组织文化和结构、团队资源可用性和技能、进度计划工具等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括历史信息、进度控制工具、进度管理相关政策等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自项目管理、相关行业、特定技术领域等方面的专业知识"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括备选方案分析，评估进度计划方法和工具的选择"
+                    },
+                    {
+                        name: "会议",
+                        description: "与项目团队、发起人、客户等干系人举行的规划会议"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "进度管理计划",
+                        description: "确定制定、编制、管理、执行和控制项目进度的准则和活动"
+                    }
+                ]
+            },
+            2: {
+                title: "定义活动",
+                description: "定义活动是识别和记录为完成项目可交付成果而需采取的具体行动的过程。本过程的主要作用是，将工作包分解为进度活动，作为对项目工作进行进度估算、规划、执行、监督和控制的基础。",
+                goal: "定义活动过程的目标是将WBS中的工作包分解为更小、更易于管理的进度活动，为后续的进度管理活动（如排列活动顺序、估算持续时间和制定进度计划）提供基础。这一过程确保项目团队对需要执行的具体工作有清晰的理解。",
+                keyPoints: [
+                    "将工作包分解为可管理的进度活动",
+                    "活动是完成项目可交付成果所需的具体工作",
+                    "每个活动应具有明确的开始和结束点",
+                    "活动定义是制定可靠进度计划的基础"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括进度管理计划、范围基准等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括范围说明书、WBS、WBS词典、假设日志等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括组织文化、商业数据库、项目管理信息系统等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括历史信息、模板、标准化的流程等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自项目团队、其他相关领域或应用领域的专家意见"
+                    },
+                    {
+                        name: "分解",
+                        description: "将工作包分解为更小的、可管理的组成部分，即活动"
+                    },
+                    {
+                        name: "滚动式规划",
+                        description: "一种迭代式的规划技术，对近期要完成的工作进行详细规划，对远期工作只做粗略规划"
+                    },
+                    {
+                        name: "会议",
+                        description: "与项目团队举行会议，讨论和确定为完成工作包而需要开展的活动"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "活动清单",
+                        description: "一份包含项目所需的全部进度活动的综合清单"
+                    },
+                    {
+                        name: "活动属性",
+                        description: "描述每项活动的属性，如活动标识、WBS标识、活动名称、前置活动、后续活动等"
+                    },
+                    {
+                        name: "里程碑清单",
+                        description: "标识项目的主要事件，通常是指一个主要可交付成果的完成"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "对项目文件或可交付成果提出的修改请求"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的项目文件包括范围基准、假设日志等"
+                    }
+                ]
+            },
+            3: {
+                title: "排列活动顺序",
+                description: "排列活动顺序是识别和记录项目活动之间关系的过程。本过程的主要作用是，定义工作之间的逻辑顺序，以便在既定的所有项目制约因素下获得最高的效率。",
+                goal: "排列活动顺序过程的目标是确定项目活动之间的关系，建立活动的逻辑顺序，以便高效地执行项目工作。这一过程确保项目团队了解哪些活动必须先完成，哪些活动可以并行进行，从而为制定可行的进度计划奠定基础。",
+                keyPoints: [
+                    "确定活动之间的依赖关系和逻辑顺序",
+                    "区分强制性依赖关系和选择性依赖关系",
+                    "考虑外部依赖关系和内部依赖关系",
+                    "使用项目网络图直观展示活动之间的关系"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括进度管理计划、范围基准等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括活动清单、活动属性、里程碑清单、假设日志等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括项目管理信息系统、组织的工作授权系统等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括项目组合与项目集计划及程序、历史关系数据等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "紧前关系绘图法(PDM)",
+                        description: "用节点表示活动，用箭线表示活动之间的关系，形成项目进度网络图"
+                    },
+                    {
+                        name: "确定依赖关系",
+                        description: "识别活动之间的依赖类型，如强制性依赖、选择性依赖、外部依赖和内部依赖"
+                    },
+                    {
+                        name: "提前量和滞后量",
+                        description: "用于调整活动之间的时间关系，提前量是允许后续活动提前开始，滞后量是要求后续活动推迟开始"
+                    },
+                    {
+                        name: "项目管理信息系统",
+                        description: "用于构建和维护项目进度网络图"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "项目进度网络图",
+                        description: "表示项目活动之间的关系的图形"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的项目文件包括活动清单、活动属性、里程碑清单、假设日志等"
+                    }
+                ]
+            },
+            4: {
+                title: "估算活动持续时间",
+                description: "估算活动持续时间是根据资源估算的结果，估算完成每项活动所需的工作时段数的过程。本过程的主要作用是，确定完成每个活动所需的时间量。",
+                goal: "估算活动持续时间过程的目标是对完成每项活动所需的工作时段数进行量化估算。这一过程为制定可行的项目进度计划提供了基础，确保项目团队和干系人对项目时间框架有合理的预期。",
+                keyPoints: [
+                    "基于所分配的资源类型和数量估算活动持续时间",
+                    "考虑资源能力和效率对持续时间的影响",
+                    "估算应包含一定的不确定性和风险因素",
+                    "持续时间估算应是渐进明细和不断更新的"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括进度管理计划、范围基准等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括活动清单、活动属性、里程碑清单、项目团队派工单、资源日历等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括持续时间估算数据库和其他参考数据、生产率测量指标等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括历史信息、估算政策、进度计划编制方法论等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自具有相关经验的个人或小组的判断和意见"
+                    },
+                    {
+                        name: "类比估算",
+                        description: "使用以往类似项目的实际持续时间来估算当前项目的活动持续时间"
+                    },
+                    {
+                        name: "参数估算",
+                        description: "基于历史数据和项目参数，使用数学模型来估算持续时间"
+                    },
+                    {
+                        name: "三点估算",
+                        description: "考虑估算中的不确定性和风险，通过乐观、最可能和悲观三种估算值来计算期望持续时间"
+                    },
+                    {
+                        name: "自下而上估算",
+                        description: "先估算每个活动组成部分，然后汇总成整体活动持续时间估算"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括备选方案分析、储备分析等技术"
+                    },
+                    {
+                        name: "决策",
+                        description: "如投票等技术，用于对估算结果达成共识"
+                    },
+                    {
+                        name: "会议",
+                        description: "与项目团队和其他相关方举行会议，进行持续时间估算"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "活动持续时间估算",
+                        description: "对完成每项活动所需的工作时段数的定量评估"
+                    },
+                    {
+                        name: "估算依据",
+                        description: "概述了估算的基础，包括所做的假设、制约因素、使用的方法等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的项目文件包括活动属性、假设日志、经验教训登记册等"
+                    }
+                ]
+            },
+            5: {
+                title: "制定进度计划",
+                description: "制定进度计划是分析活动顺序、持续时间、资源需求和进度制约因素，创建项目进度模型的过程。本过程的主要作用是，为完成项目活动而制定具有计划日期的进度模型。",
+                goal: "制定进度计划过程的目标是创建一个经过批准的项目进度模型，作为项目执行和控制的基准。这一过程综合考虑活动顺序、持续时间、资源约束和进度制约因素，生成一个切实可行的项目时间表。",
+                keyPoints: [
+                    "创建项目进度模型，确定各活动的计划开始和完成日期",
+                    "识别关键路径，确定项目的最短完成时间",
+                    "考虑资源约束，进行资源平衡以解决资源过度分配问题",
+                    "建立进度基准，作为后续进度控制的依据"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括进度管理计划、范围基准、资源管理计划等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括活动清单、活动属性、项目进度网络图、活动持续时间估算等"
+                    },
+                    {
+                        name: " agreements",
+                        description: "与外部组织或个人签订的协议，可能会影响进度计划"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括政府或行业标准、项目管理信息系统、进度计划工具等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括进度计划模板、项目日历、历史信息等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "进度网络分析",
+                        description: "创建项目进度模型的技术，通过计算最早、最晚开始和完成日期，来绘制项目进度计划"
+                    },
+                    {
+                        name: "关键路径法",
+                        description: "用于确定项目进度网络中各条路径的灵活性大小（浮动时间），并识别出关键路径"
+                    },
+                    {
+                        name: "资源优化技术",
+                        description: "包括资源平衡和资源平滑，用于调整活动开始和完成日期以应对资源约束"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括假设情景分析、模拟（如蒙特卡洛分析）等技术"
+                    },
+                    {
+                        name: "提前量和滞后量",
+                        description: "用于调整活动之间的时间关系"
+                    },
+                    {
+                        name: "项目管理信息系统",
+                        description: "用于自动生成项目进度计划和进行进度网络分析"
+                    },
+                    {
+                        name: "敏捷发布规划",
+                        description: "基于项目路线图和产品发展愿景，确定发布的时间和内容"
+                    },
+                    {
+                        name: "会议",
+                        description: "与项目团队和其他相关方举行会议，制定和调整项目进度计划"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "进度基准",
+                        description: "经过批准的进度模型，只有通过正式的变更控制程序才能进行变更"
+                    },
+                    {
+                        name: "项目进度计划",
+                        description: "展示活动之间的关系、计划日期、持续时间、里程碑和所需资源的文件"
+                    },
+                    {
+                        name: "进度数据",
+                        description: "用以描述和控制进度计划的信息集合"
+                    },
+                    {
+                        name: "项目日历",
+                        description: "规定可以开展进度活动的可用工作日和工作班次"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "对项目文件或可交付成果提出的修改请求"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括进度管理计划、成本基准等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的项目文件包括活动属性、资源需求、风险登记册等"
+                    }
+                ]
+            },
+            6: {
+                title: "控制进度",
+                description: "控制进度是监督项目状态，以更新项目进度，管理进度基准变更的过程。本过程的主要作用是，在整个项目期间保持对进度基准的维护，且需要在整个项目期间开展。",
+                goal: "控制进度过程的目标是确保项目团队按计划执行项目工作，并在出现偏差时采取适当的纠正措施。这一过程确保项目进度保持在可接受的范围内，必要时通过正式的变更控制程序调整进度基准。",
+                keyPoints: [
+                    "监督项目实际进度与计划进度的偏差",
+                    "分析偏差对项目的影响，并采取适当的纠正或预防措施",
+                    "管理影响项目进度的变更请求",
+                    "维护进度基准的完整性，仅在批准后才变更基准"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括进度管理计划、进度基准、范围基准、绩效测量基准等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括 lessons learned register、项目日历、进度数据、进度预测等"
+                    },
+                    {
+                        name: "工作绩效数据",
+                        description: "包括已完成的活动、已开始的活动、实际持续时间等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括进度控制工具、历史信息、变更控制程序等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "数据分析",
+                        description: "包括挣值分析、迭代燃尽图、绩效审查、趋势分析、偏差分析、假设情景分析等"
+                    },
+                    {
+                        name: "关键路径法",
+                        description: "用于评估进度偏差对关键路径的影响"
+                    },
+                    {
+                        name: "项目管理信息系统",
+                        description: "用于追踪计划日期与实际日期，预测项目进度等"
+                    },
+                    {
+                        name: "资源优化技术",
+                        description: "用于调整资源分配以解决进度偏差"
+                    },
+                    {
+                        name: "提前量和滞后量",
+                        description: "用于调整活动之间的时间关系以解决进度偏差"
+                    },
+                    {
+                        name: "进度压缩",
+                        description: "包括赶工和快速跟进等技术，用于在不改变项目范围的前提下缩短项目工期"
+                    },
+                    {
+                        name: "会议",
+                        description: "如状态审查会、每日站会等，用于讨论进度状态和解决进度问题"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "工作绩效信息",
+                        description: "包括与进度基准相比较的项目工作执行情况，如进度偏差、进度绩效指数等"
+                    },
+                    {
+                        name: "进度预测",
+                        description: "根据已有的信息和知识，对项目未来的进度情况进行的估算或预测"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "对项目文件或可交付成果提出的修改请求，如调整进度基准的请求"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括进度管理计划、进度基准、成本基准、绩效测量基准等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的项目文件包括进度数据、项目进度计划、风险登记册等"
+                    },
+                    {
+                        name: "组织过程资产更新",
+                        description: "包括偏差原因、采取的纠正措施、经验教训等"
+                    }
+                ]
+            }
+        };
+        
+        // 获取DOM元素
+        const processItems = document.querySelectorAll('.process-item');
+        const processSelect = document.getElementById('process-select');
+        const processTitle = document.getElementById('process-title');
+        const processDescription = document.getElementById('process-description');
+        const processGoal = document.getElementById('process-goal');
+        const keyPointsList = document.getElementById('key-points-list');
+        const inputsList = document.getElementById('inputs-list');
+        const toolsList = document.getElementById('tools-list');
+        const outputsList = document.getElementById('outputs-list');
+        const backToTopButton = document.getElementById('backToTop');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        
+        // 为过程项添加点击事件
+        processItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const processId = item.getAttribute('data-process');
+                switchProcess(processId);
+            });
+        });
+        
+        // 为移动端下拉菜单添加事件
+        processSelect.addEventListener('change', () => {
+            const processId = processSelect.value;
+            switchProcess(processId);
+        });
+        
+        // 切换过程的通用函数
+        function switchProcess(processId) {
+            // 更新下拉菜单选中状态
+            processSelect.value = processId;
+            
+            // 移除所有过程项的active类
+            processItems.forEach(i => i.classList.remove('active'));
+            
+            // 为对应过程项添加active类
+            const activeItem = document.querySelector(`.process-item[data-process="${processId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+                // 在桌面端滚动到选中项
+                if (window.innerWidth >= 1024) {
+                    activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+            
+            // 获取过程数据
+            const data = processData[processId];
+            
+            if (data) {
+                // 更新过程详情
+                updateProcessDetails(data);
+                
+                // 在移动端滚动到顶部
+                if (window.innerWidth < 1024) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+        }
+        
+        // 更新过程详情
+        function updateProcessDetails(data) {
+            // 添加淡入动画类
+            processTitle.classList.add('fade-in');
+            processDescription.classList.add('fade-in');
+            processGoal.classList.add('fade-in');
+            keyPointsList.classList.add('fade-in');
+            inputsList.classList.add('fade-in');
+            toolsList.classList.add('fade-in');
+            outputsList.classList.add('fade-in');
+            
+            // 更新标题、描述和目标
+            processTitle.textContent = data.title;
+            processDescription.textContent = data.description;
+            processGoal.textContent = data.goal;
+            
+            // 更新关键要点
+            updateList(keyPointsList, data.keyPoints, 'check-circle');
+            
+            // 更新输入
+            updateITTOList(inputsList, data.inputs);
+            
+            // 更新工具与技术
+            updateITTOList(toolsList, data.tools);
+            
+            // 更新输出
+            updateITTOList(outputsList, data.outputs);
+            
+            // 移除动画类，以便下次点击时可以重新触发
+            setTimeout(() => {
+                processTitle.classList.remove('fade-in');
+                processDescription.classList.remove('fade-in');
+                processGoal.classList.remove('fade-in');
+                keyPointsList.classList.remove('fade-in');
+                inputsList.classList.remove('fade-in');
+                toolsList.classList.remove('fade-in');
+                outputsList.classList.remove('fade-in');
+            }, 500);
+        }
+        
+        // 更新普通列表
+        function updateList(listElement, items, iconClass) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `
+                    <i class="fa fa-${iconClass} text-primary mt-1 mr-2"></i>
+                    <span>${item}</span>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 更新ITTO列表
+        function updateITTOList(listElement, items) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = listElement.parentElement.classList.contains('text-input') 
+                    ? 'p-3 bg-input/10 rounded-lg border border-input/20'
+                    : listElement.parentElement.classList.contains('text-tool')
+                        ? 'p-3 bg-tool/10 rounded-lg border border-tool/20'
+                        : 'p-3 bg-output/10 rounded-lg border border-output/20';
+                
+                li.innerHTML = `
+                    <h3 class="font-semibold text-sm">${item.name}</h3>
+                    <p class="text-xs text-gray-600 mt-1">${item.description}</p>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 回到顶部按钮逻辑
+        window.addEventListener('scroll', () => {
+            // 更新滚动指示器
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            scrollIndicator.style.width = scrolled + "%";
+            
+            // 显示/隐藏回到顶部按钮
+            if (winScroll > 300) {
+                backToTopButton.style.opacity = "1";
+            } else {
+                backToTopButton.style.opacity = "0";
+            }
+        });
+        
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // 初始化
+        window.addEventListener('load', () => {
+            // 确保初始显示正确的过程
+            switchProcess('1');
+        });
+    </script>
+</body>
+</html>
+    

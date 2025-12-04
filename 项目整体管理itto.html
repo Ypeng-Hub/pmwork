@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>项目整体管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        input: '#FF7D00',      // 输入 - 橙色
+                        tool: '#00B42A',       // 工具与技术 - 绿色
+                        output: '#8600FF',     // 输出 - 紫色
+                        process: '#1890FF',    // 过程 - 蓝色
+                        card: 'rgba(255, 255, 255, 0.95)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #f0f7ff 0%, #e6f0ff 100%);
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .process-item {
+                transition: all 0.3s ease;
+            }
+            .process-item.active {
+                border-color: #165DFF;
+                background-color: rgba(22, 93, 255, 0.05);
+                transform: translateX(5px);
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .scroll-indicator {
+                height: 4px;
+                background-color: #165DFF;
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 50;
+                width: 0%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-custom min-h-screen font-sans text-gray-800">
+    <!-- 滚动进度指示器 -->
+    <div class="scroll-indicator" id="scrollIndicator"></div>
+    
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-6 max-w-5xl">
+        
+        <!-- 头部区域 -->
+        <header class="text-center mb-6">
+            <h1 class="text-[clamp(1.5rem,5vw,2.2rem)] font-bold text-primary mb-3 text-shadow">项目整体管理子过程的ITTO</h1>
+            <p class="text-[clamp(0.9rem,2vw,1.1rem)] text-gray-600">
+                项目整体管理的各个子过程，以及每个过程的输入、工具与技术和输出
+            </p>
+        </header>
+        
+        <!-- 移动端过程选择器 -->
+        <div class="md:hidden mb-6 bg-card rounded-xl shadow-md p-4">
+            <label for="process-select" class="block text-sm font-medium text-gray-700 mb-2">选择过程:</label>
+            <select id="process-select" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                <option value="1">1. 制定项目章程</option>
+                <option value="2">2. 制定项目管理计划</option>
+                <option value="3">3. 指导与管理项目工作</option>
+                <option value="4">4. 管理项目知识</option>
+                <option value="5">5. 监控项目工作</option>
+                <option value="6">6. 实施整体变更控制</option>
+                <option value="7">7. 结束项目或阶段</option>
+            </select>
+        </div>
+        
+        <!-- 主要内容区域 -->
+        <main class="space-y-6 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 第一栏 - 过程列表 (桌面端) -->
+                <section class="hidden lg:block">
+                    <div class="bg-card rounded-xl shadow-lg p-5 h-full sticky top-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-sitemap mr-2"></i>项目整体管理子过程
+                        </h2>
+                        
+                        <!-- 过程列表滚动区域 -->
+                        <div class="max-h-[500px] overflow-y-auto pr-2 space-y-2">
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer active" data-process="1">
+                                <h3 class="font-bold text-process">1. 制定项目章程</h3>
+                                <p class="text-xs text-gray-600 mt-1">制定正式批准项目并授权项目经理使用组织资源的文件</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="2">
+                                <h3 class="font-bold text-process">2. 制定项目管理计划</h3>
+                                <p class="text-xs text-gray-600 mt-1">定义、准备和协调所有子计划，整合为综合项目管理计划</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="3">
+                                <h3 class="font-bold text-process">3. 指导与管理项目工作</h3>
+                                <p class="text-xs text-gray-600 mt-1">领导和执行项目管理计划中所确定的工作</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="4">
+                                <h3 class="font-bold text-process">4. 管理项目知识</h3>
+                                <p class="text-xs text-gray-600 mt-1">使用现有知识并生成新知识，实现项目目标并帮助组织学习</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="5">
+                                <h3 class="font-bold text-process">5. 监控项目工作</h3>
+                                <p class="text-xs text-gray-600 mt-1">跟踪、审查和报告整体项目进展，实现绩效目标</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="6">
+                                <h3 class="font-bold text-process">6. 实施整体变更控制</h3>
+                                <p class="text-xs text-gray-600 mt-1">审查所有变更请求，批准变更，管理相关变更</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="7">
+                                <h3 class="font-bold text-process">7. 结束项目或阶段</h3>
+                                <p class="text-xs text-gray-600 mt-1">终结项目、阶段或合同的所有活动，正式收尾</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 图例 -->
+                        <div class="bg-gray-50 p-3 rounded-lg mt-4">
+                            <h3 class="font-semibold mb-2 text-xs">图例说明</h3>
+                            <div class="space-y-1">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-input rounded mr-2"></div>
+                                    <span class="text-xs">输入 (Inputs)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-tool rounded mr-2"></div>
+                                    <span class="text-xs">工具与技术</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-output rounded mr-2"></div>
+                                    <span class="text-xs">输出 (Outputs)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第二栏 - 过程详情 -->
+                <section>
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-file-text-o mr-2"></i>过程详情
+                        </h2>
+                        
+                        <!-- 过程描述 -->
+                        <div class="mb-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700" id="process-title">制定项目章程</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-description">
+                                制定项目章程是编写一份正式批准项目并授权项目经理在项目活动中使用组织资源的文件的过程。
+                                本过程的主要作用是，明确项目与组织战略目标之间的直接联系，确立项目的正式地位，并展示组织对项目的承诺。
+                            </p>
+                        </div>
+                        
+                        <!-- 关键要点 -->
+                        <div>
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">关键要点</h3>
+                            <ul class="space-y-2 text-sm" id="key-points-list">
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>项目章程由项目发起人或赞助人批准，正式启动项目</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>项目章程授权项目经理使用组织资源开展项目活动</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>项目章程记录业务需求、项目目的、干系人期望等关键信息</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>项目章程为项目经理提供了在项目活动中进行决策的权力</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 过程目标 -->
+                        <div class="mt-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">过程目标</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-goal">
+                                制定项目章程过程的主要目标是正式确认项目的存在，建立项目的初步范围，
+                                并授权项目经理开始规划和执行项目活动。这一过程为项目奠定了基础，
+                                确保项目与组织战略目标保持一致。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第三栏 - 输入输出工具与技术 -->
+                <section>
+                    <!-- 输入 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-input flex items-center">
+                            <i class="fa fa-sign-in mr-2"></i>输入 (Inputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="inputs-list">
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">商业文件</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括商业论证和效益管理计划，用于提供关于项目合理性的信息</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">协议</h3>
+                                <p class="text-xs text-gray-600 mt-1">与外部组织签订的正式协议，如合同、谅解备忘录等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">事业环境因素</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括政府或行业标准、组织文化、市场条件等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">组织过程资产</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括组织的标准流程、模板、历史信息和经验教训知识库等</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 工具与技术 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-tool flex items-center">
+                            <i class="fa fa-wrench mr-2"></i>工具与技术
+                        </h2>
+                        
+                        <ul class="space-y-2" id="tools-list">
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">专家判断</h3>
+                                <p class="text-xs text-gray-600 mt-1">来自具有专业知识或培训经历的个人或小组的判断和建议</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据收集</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括头脑风暴、焦点小组、访谈等技术，用于收集相关数据</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">人际关系与团队技能</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括冲突管理、引导、会议管理等技能</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">会议</h3>
+                                <p class="text-xs text-gray-600 mt-1">与关键干系人举行会议，以达成对项目章程内容的共识</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 输出 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5">
+                        <h2 class="text-base font-bold mb-3 text-output flex items-center">
+                            <i class="fa fa-sign-out mr-2"></i>输出 (Outputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="outputs-list">
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">项目章程</h3>
+                                <p class="text-xs text-gray-600 mt-1">正式批准项目并授权项目经理在项目活动中使用组织资源的文件</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">假设日志</h3>
+                                <p class="text-xs text-gray-600 mt-1">记录整个项目生命周期中所做的假设和制约因素</p>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- 应用示例区域 - 页面最下方 -->
+        <section class="bg-card rounded-xl shadow-lg p-5 mb-8">
+            <h2 class="text-lg font-bold mb-4 text-primary flex items-center">
+                <i class="fa fa-briefcase mr-2"></i>应用示例
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 应用示例1 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">软件开发项目</h3>
+                    <p class="text-gray-600">在新产品开发项目中，项目经理需要制定项目章程来获得组织批准，明确项目目标和范围，然后通过项目管理计划指导团队执行，同时建立变更控制流程来管理需求变更。</p>
+                </div>
+                
+                <!-- 应用示例2 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">大型活动策划</h3>
+                    <p class="text-gray-600">活动策划项目需要明确的项目章程来获得赞助和授权，通过详细的项目管理计划协调各个供应商和团队，在执行过程中密切监控进度和预算，确保活动顺利进行。</p>
+                </div>
+                
+                <!-- 应用示例3 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">企业IT设备升级</h3>
+                    <p class="text-gray-600">IT设备升级项目需要评估现有环境（输入），使用风险分析工具识别潜在问题，通过变更控制流程管理升级过程中的意外情况，最终交付升级后的系统并完成知识转移。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 移动端回到顶部按钮 -->
+        <button id="backToTop" class="fixed bottom-6 right-6 bg-primary text-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center opacity-0 transition-opacity duration-300 md:hidden">
+            <i class="fa fa-arrow-up"></i>
+        </button>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-gray-500 text-xs py-4">
+            <p>© 2025 项目整体管理知识领域</p>
+        </footer>
+    </div>
+
+    <script>
+        // 项目整体管理各子过程的详细数据
+        const processData = {
+            1: {
+                title: "制定项目章程",
+                description: "制定项目章程是编写一份正式批准项目并授权项目经理在项目活动中使用组织资源的文件的过程。本过程的主要作用是，明确项目与组织战略目标之间的直接联系，确立项目的正式地位，并展示组织对项目的承诺。",
+                goal: "制定项目章程过程的主要目标是正式确认项目的存在，建立项目的初步范围，并授权项目经理开始规划和执行项目活动。这一过程为项目奠定了基础，确保项目与组织战略目标保持一致。",
+                keyPoints: [
+                    "项目章程由项目发起人或赞助人批准，正式启动项目",
+                    "项目章程授权项目经理使用组织资源开展项目活动",
+                    "项目章程记录业务需求、项目目的、干系人期望等关键信息",
+                    "项目章程为项目经理提供了在项目活动中进行决策的权力"
+                ],
+                inputs: [
+                    {
+                        name: "商业文件",
+                        description: "包括商业论证和效益管理计划，用于提供关于项目合理性的信息"
+                    },
+                    {
+                        name: "协议",
+                        description: "与外部组织签订的正式协议，如合同、谅解备忘录等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括政府或行业标准、组织文化、市场条件等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括组织的标准流程、模板、历史信息和经验教训知识库等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自具有专业知识或培训经历的个人或小组的判断和建议"
+                    },
+                    {
+                        name: "数据收集",
+                        description: "包括头脑风暴、焦点小组、访谈等技术，用于收集相关数据"
+                    },
+                    {
+                        name: "人际关系与团队技能",
+                        description: "包括冲突管理、引导、会议管理等技能"
+                    },
+                    {
+                        name: "会议",
+                        description: "与关键干系人举行会议，以达成对项目章程内容的共识"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "项目章程",
+                        description: "正式批准项目并授权项目经理在项目活动中使用组织资源的文件"
+                    },
+                    {
+                        name: "假设日志",
+                        description: "记录整个项目生命周期中所做的假设和制约因素"
+                    }
+                ]
+            },
+            2: {
+                title: "制定项目管理计划",
+                description: "制定项目管理计划是定义、准备和协调所有子计划，并把它们整合为一份综合项目管理计划的过程。本过程的主要作用是，生成一份核心文件，作为所有项目工作的依据。",
+                goal: "制定项目管理计划的目标是创建一份全面的、经过批准的计划，指导项目的执行、监控和收尾工作。该计划整合了各个知识领域的子计划，为项目团队提供统一的方向和指导。",
+                keyPoints: [
+                    "项目管理计划确定项目的执行、监控和收尾方式",
+                    "它整合了各个知识领域的子计划和基准",
+                    "项目管理计划需要通过整体变更控制过程进行更新和修订",
+                    "它为项目团队提供了指导和方向"
+                ],
+                inputs: [
+                    {
+                        name: "项目章程",
+                        description: "批准项目并授权项目经理开展项目活动的文件"
+                    },
+                    {
+                        name: "其他过程的输出",
+                        description: "来自其他规划过程的输出，如范围说明书、进度计划等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "可能影响制定项目管理计划的因素，如组织文化、基础设施等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括组织的标准、政策、程序和历史信息等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自具有相关专业知识的个人或小组的意见和建议"
+                    },
+                    {
+                        name: "数据收集",
+                        description: "包括头脑风暴、焦点小组、访谈等技术"
+                    },
+                    {
+                        name: "人际关系与团队技能",
+                        description: "包括冲突管理、引导、会议管理等技能"
+                    },
+                    {
+                        name: "会议",
+                        description: "项目团队和干系人举行的规划会议"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "整合了所有子计划和基准的正式、批准的文件"
+                    }
+                ]
+            },
+            3: {
+                title: "指导与管理项目工作",
+                description: "指导与管理项目工作是为实现项目目标而领导和执行项目管理计划中所确定的工作，并实施已批准变更的过程。本过程的主要作用是，对项目工作提供全面管理。",
+                goal: "指导与管理项目工作的目标是确保项目团队执行项目管理计划中的工作，实现项目目标。这一过程涉及协调资源、管理风险、实施变更，并收集工作绩效数据。",
+                keyPoints: [
+                    "执行项目管理计划中确定的工作以实现项目目标",
+                    "实施已批准的变更，包括纠正措施、预防措施和缺陷补救",
+                    "生成工作绩效数据，为监控过程提供依据",
+                    "管理项目内的各种技术和组织接口"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括项目基准和子计划，指导项目执行"
+                    },
+                    {
+                        name: "批准的变更请求",
+                        description: "经整体变更控制过程批准的变更请求"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "如组织文化、基础设施、市场条件等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "如标准流程、模板、历史信息和经验教训等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自相关专业领域的专家意见"
+                    },
+                    {
+                        name: "项目管理信息系统",
+                        description: "用于管理项目的自动化工具，如进度管理软件"
+                    },
+                    {
+                        name: "会议",
+                        description: "包括状态会议、问题解决会议、技术会议等"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "可交付成果",
+                        description: "为完成项目而生产的独特并可核实的产品、成果或服务能力"
+                    },
+                    {
+                        name: "工作绩效数据",
+                        description: "在执行项目工作过程中收集的原始观察结果和测量值"
+                    },
+                    {
+                        name: "问题日志",
+                        description: "记录和监督项目中出现的问题的文档"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "对项目文件、可交付成果或基准的修改请求"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "对项目管理计划及其子计划的修改"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "对项目文件的修改"
+                    },
+                    {
+                        name: "组织过程资产更新",
+                        description: "对组织过程资产的修改"
+                    }
+                ]
+            },
+            4: {
+                title: "管理项目知识",
+                description: "管理项目知识是使用现有知识并生成新知识，以实现项目目标并帮助组织学习的过程。本过程的主要作用是，利用已有的组织知识来创造或改进项目成果，并且使当前项目创造的知识可用于支持组织运营和未来的项目或阶段。",
+                goal: "管理项目知识的目标是确保项目团队能够获取和共享必要的知识，以有效执行项目并为组织积累经验。这一过程促进显性和隐性知识的传递，支持组织学习和持续改进。",
+                keyPoints: [
+                    "强调在项目生命周期中持续积累和分享知识",
+                    "区分显性知识（可编码的知识）和隐性知识（个人经验和技能）",
+                    "促进项目团队内部和团队之间的知识共享",
+                    "确保项目创造的知识被保留并可用于未来的项目"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括所有子计划和基准"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括经验教训登记册、项目团队派工单、资源分解结构等"
+                    },
+                    {
+                        name: "可交付成果",
+                        description: "项目所生产的产品、服务或成果"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "如组织文化、设施和资源、组织的知识管理系统等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "如组织的标准政策、流程和程序，以及组织的知识库等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自相关领域专家的意见和建议"
+                    },
+                    {
+                        name: "知识管理",
+                        description: "用于分享显性和隐性知识的工具和技术"
+                    },
+                    {
+                        name: "信息管理",
+                        description: "用于创造、收集、存储和分发显性知识的工具和技术"
+                    },
+                    {
+                        name: "人际关系与团队技能",
+                        description: "包括积极倾听、引导、领导力、人际交往等技能"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "经验教训登记册",
+                        description: "记录在项目中获得的知识和经验，以便未来项目使用"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "对项目管理计划的修改"
+                    },
+                    {
+                        name: "组织过程资产更新",
+                        description: "对组织过程资产的修改，如经验教训知识库、标准、政策等"
+                    }
+                ]
+            },
+            5: {
+                title: "监控项目工作",
+                description: "监控项目工作是跟踪、审查和报告整体项目进展，以实现项目管理计划中确定的绩效目标的过程。本过程的主要作用是，让干系人了解项目的当前状态、已采取的步骤，以及对预算、进度和范围的预测。",
+                goal: "监控项目工作的目标是持续跟踪项目绩效，将实际成果与计划进行比较，识别偏差并采取适当的纠正或预防措施。这一过程确保项目团队和干系人了解项目状态，并支持基于数据的决策。",
+                keyPoints: [
+                    "持续跟踪项目绩效，与项目管理计划进行比较",
+                    "评估项目绩效，判断是否需要采取纠正或预防措施",
+                    "提供关于项目状态的信息，支持决策制定",
+                    "确保项目朝着实现项目目标的方向进展"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括项目基准和子计划"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括假设日志、估算依据、经验教训登记册等"
+                    },
+                    {
+                        name: "工作绩效数据",
+                        description: "在执行项目工作过程中收集的原始观察结果和测量值"
+                    },
+                    {
+                        name: "协议",
+                        description: "与外部组织签订的正式协议"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "如组织文化、基础设施、市场条件等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "如组织的标准、政策、程序和历史信息等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自相关领域专家的意见和建议"
+                    },
+                    {
+                        name: "数据收集",
+                        description: "包括核对单、头脑风暴、访谈等技术"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括备选方案分析、成本效益分析、根本原因分析等"
+                    },
+                    {
+                        name: "决策",
+                        description: "如投票、独裁型决策等技术"
+                    },
+                    {
+                        name: "项目管理信息系统",
+                        description: "用于管理项目的自动化工具"
+                    },
+                    {
+                        name: "会议",
+                        description: "如状态审查会、站会等"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "工作绩效报告",
+                        description: "为制定决策、采取行动或引起关注而汇编工作绩效信息所形成的实物或电子项目文件"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "对项目文件、可交付成果或基准的修改请求"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "对项目管理计划及其子计划的修改"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "对项目文件的修改"
+                    }
+                ]
+            },
+            6: {
+                title: "实施整体变更控制",
+                description: "实施整体变更控制是审查所有变更请求，批准变更，管理对可交付成果、组织过程资产、项目文件和项目管理计划的变更，并对变更处理结果进行沟通的过程。本过程的主要作用是，从整合的角度考虑记录在案的项目变更，从而降低因未考虑变更对整个项目目标或计划的影响而产生的风险。",
+                goal: "实施整体变更控制的目标是确保所有变更请求都得到适当的评估、批准或否决，并对批准的变更进行管理，以维护项目基准的完整性。这一过程确保变更的影响被充分理解，并与项目目标保持一致。",
+                keyPoints: [
+                    "所有变更请求都必须经过整体变更控制过程的审查和处理",
+                    "变更控制委员会(CCB)负责审查和批准变更请求",
+                    "维持基准的完整性，仅在批准后才变更基准",
+                    "确保变更的影响被充分评估，包括对范围、时间、成本、质量等方面的影响"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括变更管理计划、配置管理计划、范围基准、进度基准、成本基准等"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "对项目文件、可交付成果或基准的修改请求"
+                    },
+                    {
+                        name: "工作绩效报告",
+                        description: "为制定决策、采取行动或引起关注而汇编的项目绩效信息"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "如组织文化、基础设施、政府或行业标准等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "如变更控制程序、批准与签发程序、配置管理知识库等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自相关领域专家的意见和建议"
+                    },
+                    {
+                        name: "变更控制工具",
+                        description: "用于管理变更请求和追踪决策的工具"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括备选方案分析、成本效益分析等"
+                    },
+                    {
+                        name: "决策",
+                        description: "如投票、独裁型决策等技术"
+                    },
+                    {
+                        name: "会议",
+                        description: "如变更控制会议等"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "批准的变更请求",
+                        description: "经过整体变更控制过程审查和批准的变更请求"
+                    },
+                    {
+                        name: "变更日志",
+                        description: "记录所有变更请求的状态和处理结果的文件"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "对项目管理计划及其子计划和基准的修改"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "对项目文件的修改"
+                    }
+                ]
+            },
+            7: {
+                title: "结束项目或阶段",
+                description: "结束项目或阶段是终结项目、阶段或合同的所有活动的过程。本过程的主要作用是，存档项目或阶段信息，完成计划的工作，释放组织资源以展开新的工作。",
+                goal: "结束项目或阶段的目标是正式完成项目或阶段的所有活动，确保所有可交付成果都已验收，项目记录得到存档，并释放资源用于其他项目。这一过程还包括收集经验教训，为未来项目提供参考。",
+                keyPoints: [
+                    "确认所有项目工作都已完成，所有可交付成果都已验收",
+                    "确保项目成果移交到适当的干系人",
+                    "收集和归档项目记录，更新组织过程资产",
+                    "释放项目资源，包括人员、设备和资金"
+                ],
+                inputs: [
+                    {
+                        name: "项目章程",
+                        description: "批准项目并授权项目经理开展项目活动的文件"
+                    },
+                    {
+                        name: "项目管理计划",
+                        description: "包括所有子计划和基准"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括假设日志、估算依据、变更日志、问题日志等"
+                    },
+                    {
+                        name: "验收的可交付成果",
+                        description: "已经过客户或发起人正式验收的可交付成果"
+                    },
+                    {
+                        name: "工作绩效数据",
+                        description: "在执行项目工作过程中收集的原始观察结果和测量值"
+                    },
+                    {
+                        name: "协议",
+                        description: "与外部组织签订的正式协议"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "如组织文化、基础设施、政府或行业标准等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "如项目收尾指南或要求、历史信息和经验教训知识库等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自相关领域专家的意见和建议"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括文档分析、回归分析、趋势分析、偏差分析等"
+                    },
+                    {
+                        name: "会议",
+                        description: "如收尾会议、客户总结会、经验教训总结会等"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "项目文件更新",
+                        description: "对项目文件的修改，如经验教训登记册、项目记录等"
+                    },
+                    {
+                        name: "最终产品、服务或成果移交",
+                        description: "将项目所生产的最终产品、服务或成果移交给客户或发起人"
+                    },
+                    {
+                        name: "最终报告",
+                        description: "总结项目绩效、项目产品或服务验收情况，以及项目的最终结果的报告"
+                    },
+                    {
+                        name: "组织过程资产更新",
+                        description: "对组织过程资产的修改，如经验教训知识库、项目记录、历史信息等"
+                    }
+                ]
+            }
+        };
+        
+        // 获取DOM元素
+        const processItems = document.querySelectorAll('.process-item');
+        const processSelect = document.getElementById('process-select');
+        const processTitle = document.getElementById('process-title');
+        const processDescription = document.getElementById('process-description');
+        const processGoal = document.getElementById('process-goal');
+        const keyPointsList = document.getElementById('key-points-list');
+        const inputsList = document.getElementById('inputs-list');
+        const toolsList = document.getElementById('tools-list');
+        const outputsList = document.getElementById('outputs-list');
+        const backToTopButton = document.getElementById('backToTop');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        
+        // 为过程项添加点击事件
+        processItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const processId = item.getAttribute('data-process');
+                switchProcess(processId);
+            });
+        });
+        
+        // 为移动端下拉菜单添加事件
+        processSelect.addEventListener('change', () => {
+            const processId = processSelect.value;
+            switchProcess(processId);
+        });
+        
+        // 切换过程的通用函数
+        function switchProcess(processId) {
+            // 更新下拉菜单选中状态
+            processSelect.value = processId;
+            
+            // 移除所有过程项的active类
+            processItems.forEach(i => i.classList.remove('active'));
+            
+            // 为对应过程项添加active类
+            const activeItem = document.querySelector(`.process-item[data-process="${processId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+                // 在桌面端滚动到选中项
+                if (window.innerWidth >= 1024) {
+                    activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+            
+            // 获取过程数据
+            const data = processData[processId];
+            
+            if (data) {
+                // 更新过程详情
+                updateProcessDetails(data);
+                
+                // 在移动端滚动到顶部
+                if (window.innerWidth < 1024) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+        }
+        
+        // 更新过程详情
+        function updateProcessDetails(data) {
+            // 添加淡入动画类
+            processTitle.classList.add('fade-in');
+            processDescription.classList.add('fade-in');
+            processGoal.classList.add('fade-in');
+            keyPointsList.classList.add('fade-in');
+            inputsList.classList.add('fade-in');
+            toolsList.classList.add('fade-in');
+            outputsList.classList.add('fade-in');
+            
+            // 更新标题、描述和目标
+            processTitle.textContent = data.title;
+            processDescription.textContent = data.description;
+            processGoal.textContent = data.goal;
+            
+            // 更新关键要点
+            updateList(keyPointsList, data.keyPoints, 'check-circle');
+            
+            // 更新输入
+            updateITTOList(inputsList, data.inputs);
+            
+            // 更新工具与技术
+            updateITTOList(toolsList, data.tools);
+            
+            // 更新输出
+            updateITTOList(outputsList, data.outputs);
+            
+            // 移除动画类，以便下次点击时可以重新触发
+            setTimeout(() => {
+                processTitle.classList.remove('fade-in');
+                processDescription.classList.remove('fade-in');
+                processGoal.classList.remove('fade-in');
+                keyPointsList.classList.remove('fade-in');
+                inputsList.classList.remove('fade-in');
+                toolsList.classList.remove('fade-in');
+                outputsList.classList.remove('fade-in');
+            }, 500);
+        }
+        
+        // 更新普通列表
+        function updateList(listElement, items, iconClass) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `
+                    <i class="fa fa-${iconClass} text-primary mt-1 mr-2"></i>
+                    <span>${item}</span>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 更新ITTO列表
+        function updateITTOList(listElement, items) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = listElement.parentElement.classList.contains('text-input') 
+                    ? 'p-3 bg-input/10 rounded-lg border border-input/20'
+                    : listElement.parentElement.classList.contains('text-tool')
+                        ? 'p-3 bg-tool/10 rounded-lg border border-tool/20'
+                        : 'p-3 bg-output/10 rounded-lg border border-output/20';
+                
+                li.innerHTML = `
+                    <h3 class="font-semibold text-sm">${item.name}</h3>
+                    <p class="text-xs text-gray-600 mt-1">${item.description}</p>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 回到顶部按钮逻辑
+        window.addEventListener('scroll', () => {
+            // 更新滚动指示器
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            scrollIndicator.style.width = scrolled + "%";
+            
+            // 显示/隐藏回到顶部按钮
+            if (winScroll > 300) {
+                backToTopButton.style.opacity = "1";
+            } else {
+                backToTopButton.style.opacity = "0";
+            }
+        });
+        
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // 初始化
+        window.addEventListener('load', () => {
+            // 确保初始显示正确的过程
+            switchProcess('1');
+        });
+    </script>
+</body>
+</html>
+    

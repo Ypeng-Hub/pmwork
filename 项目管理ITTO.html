@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目管理十大知识领域</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        integration: '#8E44AD',
+                        scope: '#27AE60',
+                        schedule: '#F39C12',
+                        cost: '#E74C3C',
+                        quality: '#3498DB',
+                        resources: '#9B59B6',
+                        communications: '#1ABC9C',
+                        risk: '#D35400',
+                        procurement: '#2980B9',
+                        stakeholders: '#16A085',
+                        card: 'rgba(255, 255, 255, 0.95)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .process-item {
+                transition: all 0.2s ease;
+            }
+            .process-item:hover {
+                background-color: rgba(22, 93, 255, 0.05);
+            }
+            .badge {
+                @apply inline-block px-2 py-1 text-xs font-semibold rounded-full;
+            }
+            .mobile-panel {
+                @apply fixed inset-0 bg-card z-40 transform transition-transform duration-300 ease-in-out flex flex-col;
+            }
+            .panel-enter {
+                @apply transform translate-x-0;
+            }
+            .panel-exit {
+                @apply transform -translate-x-full;
+            }
+            .overlay {
+                @apply fixed inset-0 bg-black bg-opacity-50 z-30 transition-opacity duration-300;
+            }
+            .overlay-hidden {
+                @apply opacity-0 pointer-events-none;
+            }
+            .area-tab {
+                @apply whitespace-nowrap px-3 py-1.5 rounded-full text-xs transition-all duration-200;
+            }
+            .area-tab-active {
+                @apply font-medium text-white shadow-md;
+            }
+            .area-tab-inactive {
+                @apply text-gray-600 bg-gray-100 hover:bg-gray-200;
+            }
+            .dropdown-content {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease-out;
+            }
+            .dropdown-open .dropdown-content {
+                max-height: 300px;
+            }
+            .dropdown-open .dropdown-icon {
+                transform: rotate(180deg);
+            }
+            .dropdown-icon {
+                transition: transform 0.3s ease;
+            }
+            /* 子过程选项卡样式 */
+            .process-tab {
+                @apply py-2 px-4 text-sm transition-all duration-300 rounded-full whitespace-nowrap;
+            }
+            .process-tab-active {
+                @apply font-medium text-white shadow-md;
+            }
+            .process-tab-inactive {
+                @apply text-gray-600 bg-gray-100 hover:bg-gray-200;
+            }
+            /* 弹窗动画 */
+            .modal-enter {
+                animation: modalEnter 0.3s ease forwards;
+            }
+            @keyframes modalEnter {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            /* ITTO卡片样式 - 高度自适应内容 */
+            .itto-card {
+                @apply rounded-xl p-4 mb-4 transition-all duration-300 border border-gray-100 shadow-sm;
+            }
+            .itto-card-header {
+                @apply flex items-center mb-3 pb-2 border-b;
+            }
+            /* 移除移动端ITTO容器的固定高度和滚动条 */
+            #mobile-itto-container {
+                height: auto;
+                overflow-y: visible;
+            }
+            /* 知识领域弹窗底部按钮样式 */
+            .modal-bottom-button {
+                @apply py-3 px-4 bg-primary text-white font-medium rounded-lg shadow-md transition-all duration-200 hover:bg-primary/90 active:bg-primary/80;
+            }
+            /* 移动端子过程选项卡容器 - 仅水平滚动 */
+            #processes-tabs-mobile-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            #processes-tabs-mobile {
+                min-width: max-content;
+            }
+            /* ITTO卡片容器样式 - 用于滑动检测 */
+            .itto-swipe-container {
+                overflow: hidden;
+                position: relative;
+            }
+            .itto-swipe-wrapper {
+                display: flex;
+                /* 减慢切换速度到0.5秒 */
+                transition: transform 0.5s ease-out;
+                will-change: transform;
+            }
+            .itto-swipe-slide {
+                width: 100%;
+                flex-shrink: 0;
+            }
+            /* 子过程简介样式 */
+            .process-description {
+                @apply text-sm text-gray-500 italic mb-4 px-1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-custom min-h-screen font-sans text-gray-800">
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        
+        <!-- 头部区域 -->
+        <header class="text-center mb-8">
+            <h1 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-primary mb-3 text-shadow">项目管理十大知识领域</h1>
+            <p class="text-[clamp(0.9rem,2vw,1.1rem)] text-gray-600 max-w-3xl mx-auto">
+                项目管理十大知识领域、子过程及其ITTO（输入、工具与技术、输出）
+            </p>
+        </header>
+        
+        <!-- 主要内容区域 - 移动端和桌面端布局不同 -->
+        <main class="mb-12">
+            <!-- 桌面端三栏布局 -->
+            <div class="hidden lg:grid lg:grid-cols-3 gap-6">
+                <!-- 左栏 - 知识领域列表 -->
+                <section class="lg:col-span-1">
+                    <div class="bg-card rounded-xl shadow-lg p-5 h-full">
+                        <h2 class="text-xl font-bold mb-4 text-primary flex items-center">
+                            <i class="fa fa-th-list mr-2"></i>十大知识领域
+                        </h2>
+                        
+                        <div class="space-y-2" id="knowledge-areas-desktop">
+                            <!-- 知识领域项将通过JS动态生成 -->
+                        </div>
+                        
+                        <div class="mt-6 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                            <h3 class="font-semibold text-primary mb-2 flex items-center text-sm">
+                                <i class="fa fa-info-circle mr-2"></i>关于ITTO
+                            </h3>
+                            <ul class="text-xs text-gray-600 space-y-1">
+                                <li><span class="font-medium">输入(I)</span>：启动过程所需的材料、文档或前期成果</li>
+                                <li><span class="font-medium">工具与技术(TT)</span>：用于处理输入以产生输出的方法或机制</li>
+                                <li><span class="font-medium">输出(O)</span>：过程的成果或结果</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 中栏 - 子过程列表 -->
+                <section class="lg:col-span-1">
+                    <div class="bg-card rounded-xl shadow-lg p-5 h-full">
+                        <h2 class="text-xl font-bold mb-4 text-primary flex items-center">
+                            <i class="fa fa-tasks mr-2"></i>子过程
+                        </h2>
+                        
+                        <div id="processes-container-desktop" class="space-y-2 max-h-[500px] overflow-y-auto pr-2">
+                            <div class="text-center text-gray-500 py-10">
+                                <i class="fa fa-arrow-left text-2xl mb-2 opacity-50"></i>
+                                <p>请从左侧选择一个知识领域</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 右栏 - ITTO详情 -->
+                <section class="lg:col-span-1">
+                    <div class="bg-card rounded-xl shadow-lg p-5 h-full">
+                        <h2 class="text-xl font-bold mb-4 text-primary flex items-center">
+                            <i class="fa fa-list-alt mr-2"></i>ITTO详情
+                        </h2>
+                        
+                        <div id="itto-container-desktop" class="space-y-4">
+                            <div class="text-center text-gray-500 py-10">
+                                <i class="fa fa-arrow-left text-2xl mb-2 opacity-50"></i>
+                                <p>请从中间选择一个子过程</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- 移动端布局 - 分为上下两部分，无滚动条 -->
+            <div class="lg:hidden">
+                <!-- 移动端标题栏 -->
+                <div class="bg-card rounded-t-xl shadow-lg p-4">
+                    <div class="flex justify-between items-center">
+                        <button id="open-areas-modal" class="flex items-center text-primary font-medium">
+                            <i class="fa fa-th-list mr-2"></i>
+                            <span id="current-area-name">选择知识领域</span>
+                        </button>
+                        <button id="info-button" class="p-2 text-gray-500 hover:text-primary">
+                            <i class="fa fa-info-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 子过程选项卡栏 - 上部分，仅水平滚动 -->
+                <div id="processes-tabs-mobile-container" class="bg-card shadow-lg px-4 py-3 border-t border-gray-100">
+                    <div class="flex space-x-2 pb-1" id="processes-tabs-mobile">
+                        <!-- 子过程选项卡将通过JS动态生成 -->
+                    </div>
+                </div>
+                
+                <!-- ITTO详情区域 - 下部分，三张独立卡片，高度自适应 -->
+                <div class="bg-card rounded-b-xl shadow-lg p-4 border-t border-gray-100" id="mobile-itto-container">
+                    <div id="mobile-itto-content" class="pb-1">
+                        <!-- ITTO详情将通过JS动态生成 -->
+                        <div class="text-center text-gray-500 py-10">
+                            <p>请先选择一个知识领域和子过程</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- 底部信息区域 -->
+        <section class="mb-20 lg:mb-12">
+            <h2 class="text-xl font-bold mb-5 text-primary text-center flex items-center justify-center">
+                <i class="fa fa-lightbulb-o mr-2"></i>项目管理知识领域概览
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- 概览卡片1 -->
+                <div class="bg-card rounded-xl shadow-lg p-4 card-hover">
+                    <h3 class="font-bold text-base mb-2 flex items-center">
+                        <i class="fa fa-cogs text-integration mr-2"></i>核心知识领域
+                    </h3>
+                    <ul class="text-xs text-gray-600 space-y-1">
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-integration mt-1 mr-2 text-xs"></i>
+                            <span>范围管理：确保项目包含且仅包含必要工作</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-schedule mt-1 mr-2 text-xs"></i>
+                            <span>进度管理：确保项目按时完成</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-cost mt-1 mr-2 text-xs"></i>
+                            <span>成本管理：确保项目在预算内完成</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-quality mt-1 mr-2 text-xs"></i>
+                            <span>质量管理：确保项目满足质量要求</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 概览卡片2 -->
+                <div class="bg-card rounded-xl shadow-lg p-4 card-hover">
+                    <h3 class="font-bold text-base mb-2 flex items-center">
+                        <i class="fa fa-users text-resources mr-2"></i>资源知识领域
+                    </h3>
+                    <ul class="text-xs text-gray-600 space-y-1">
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-resources mt-1 mr-2 text-xs"></i>
+                            <span>资源管理：有效管理项目团队和资源</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-communications mt-1 mr-2 text-xs"></i>
+                            <span>沟通管理：确保信息及时正确传递</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-stakeholders mt-1 mr-2 text-xs"></i>
+                            <span>相关方管理：有效参与和满足相关方需求</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 概览卡片3 -->
+                <div class="bg-card rounded-xl shadow-lg p-4 card-hover">
+                    <h3 class="font-bold text-base mb-2 flex items-center">
+                        <i class="fa fa-shield text-risk mr-2"></i>保障知识领域
+                    </h3>
+                    <ul class="text-xs text-gray-600 space-y-1">
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-integration mt-1 mr-2 text-xs"></i>
+                            <span>整合管理：协调所有其他知识领域</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-risk mt-1 mr-2 text-xs"></i>
+                            <span>风险管理：识别、分析和应对项目风险</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-procurement mt-1 mr-2 text-xs"></i>
+                            <span>采购管理：获取项目所需的外部资源</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-gray-500 text-xs py-4">
+            <p>© 2025 项目管理十大知识领域</p>
+        </footer>
+    </div>
+
+    <!-- 移动端知识领域弹窗 - 全屏设计，底部增加常驻关闭按钮 -->
+    <div id="areas-modal" class="fixed inset-0 z-50 hidden">
+        <div class="overlay overlay-hidden" id="areas-modal-overlay"></div>
+        <div class="mobile-panel panel-exit">
+            <div class="p-5 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-primary">十大知识领域</h2>
+                <button id="close-areas-modal-top" class="p-2 text-gray-500 hover:text-primary">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-grow" id="areas-modal-content">
+                <!-- 知识领域列表将通过JS动态生成 -->
+            </div>
+            <!-- 底部常驻关闭按钮 -->
+            <div class="p-5 border-t border-gray-200">
+                <button id="close-areas-modal-bottom" class="modal-bottom-button w-full">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ITTO信息弹窗 - 提高z-index到60确保在阴影上层 -->
+    <div id="info-modal" class="fixed inset-0 z-60 hidden">
+        <div class="overlay overlay-hidden" id="info-modal-overlay"></div>
+        <div class="bg-card rounded-xl shadow-xl p-5 w-[90%] max-w-md absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-0 scale-95 transition-all duration-300">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-primary">关于ITTO</h3>
+                <button id="close-info-modal" class="p-2 text-gray-500 hover:text-primary">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <h4 class="font-semibold mb-2 text-primary">输入 (Inputs)</h4>
+                    <p class="text-sm text-gray-600">启动过程所需的材料、文档或前期成果，是过程开展的基础。</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2 text-primary">工具与技术 (Tools & Techniques)</h4>
+                    <p class="text-sm text-gray-600">用于处理输入以产生输出的方法、机制或工具，可以是有形的或无形的。</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2 text-primary">输出 (Outputs)</h4>
+                    <p class="text-sm text-gray-600">过程的成果或结果，可能是可交付成果、文档、决策或其他形式的信息。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 项目管理十大知识领域及其完整子过程和ITTO数据
+        const projectManagementData = {
+            knowledgeAreas: [
+                {
+                    id: "integration",
+                    name: "项目整合管理",
+                    color: "integration",
+                    icon: "fa-cogs",
+                    processes: [
+                        {
+                            id: "develop-project-charter",
+                            name: "制定项目章程",
+                            description: "正式批准项目并授权项目经理在项目活动中使用组织资源的过程。",
+                            inputs: [
+                                "商业文件（商业论证、效益管理计划）",
+                                "协议",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（头脑风暴、焦点小组、访谈）",
+                                "人际关系与团队技能（冲突管理、引导、会议管理）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "项目章程",
+                                "假设日志"
+                            ]
+                        },
+                        {
+                            id: "develop-project-management-plan",
+                            name: "制定项目管理计划",
+                            description: "定义、准备和协调项目计划的所有组成部分，并把它们整合为一份综合项目管理计划的过程。",
+                            inputs: [
+                                "项目章程",
+                                "其他过程的输出",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（头脑风暴、核对单、焦点小组、访谈）",
+                                "人际关系与团队技能（冲突管理、引导、会议管理）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "项目管理计划"
+                            ]
+                        },
+                        {
+                            id: "direct-and-manage-project-work",
+                            name: "指导与管理项目工作",
+                            description: "为实现项目目标而领导和执行项目管理计划中所确定的工作，并实施已批准变更的过程。",
+                            inputs: [
+                                "项目管理计划",
+                                "批准的变更请求",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "项目管理信息系统",
+                                "会议"
+                            ],
+                            outputs: [
+                                "可交付成果",
+                                "工作绩效数据",
+                                "问题日志",
+                                "变更请求",
+                                "项目管理计划更新",
+                                "项目文件更新"
+                            ]
+                        },
+                        {
+                            id: "manage-project-knowledge",
+                            name: "管理项目知识",
+                            description: "使用现有知识并生成新知识，以实现项目目标，并且帮助组织学习的过程。",
+                            inputs: [
+                                "项目管理计划",
+                                "项目文件（经验教训登记册、项目团队派工单、资源分解结构、相关方登记册）",
+                                "可交付成果",
+                                "工作绩效数据",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "知识管理",
+                                "信息管理",
+                                "人际关系与团队技能（积极倾听、引导、领导力、人际交往、政治意识）"
+                            ],
+                            outputs: [
+                                "经验教训登记册",
+                                "项目管理计划更新",
+                                "组织过程资产更新"
+                            ]
+                        },
+                        {
+                            id: "monitor-and-control-project-work",
+                            name: "监控项目工作",
+                            description: "跟踪、审查和报告整体项目进展，以实现项目管理计划中确定的绩效目标的过程。",
+                            inputs: [
+                                "项目管理计划",
+                                "项目文件（假设日志、估算依据、成本预测、问题日志、经验教训登记册、里程碑清单、质量报告、风险登记册、进度预测）",
+                                "工作绩效信息",
+                                "协议",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（备选方案分析、成本效益分析、挣值分析、根本原因分析、趋势分析、偏差分析）",
+                                "决策",
+                                "会议"
+                            ],
+                            outputs: [
+                                "工作绩效报告",
+                                "变更请求",
+                                "项目管理计划更新",
+                                "项目文件更新"
+                            ]
+                        },
+                        {
+                            id: "perform-integrated-change-control",
+                            name: "实施整体变更控制",
+                            description: "审查所有变更请求，批准变更，管理对可交付成果、组织过程资产、项目文件和项目管理计划的变更，并对变更处理结果进行沟通的过程。",
+                            inputs: [
+                                "项目管理计划",
+                                "项目文件",
+                                "工作绩效报告",
+                                "变更请求",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（备选方案分析、成本效益分析）",
+                                "决策（投票）",
+                                "变更控制工具",
+                                "会议"
+                            ],
+                            outputs: [
+                                "批准的变更请求",
+                                "变更日志",
+                                "项目管理计划更新",
+                                "项目文件更新"
+                            ]
+                        },
+                        {
+                            id: "close-project-or-phase",
+                            name: "结束项目或阶段",
+                            description: "终结项目、阶段或合同的所有活动的过程。",
+                            inputs: [
+                                "项目管理计划",
+                                "项目文件",
+                                "验收的可交付成果",
+                                "商业文件",
+                                "协议",
+                                "工作绩效数据",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（文档分析、回归分析、趋势分析、偏差分析）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "项目文件更新",
+                                "最终产品、服务或成果移交",
+                                "最终报告",
+                                "组织过程资产更新"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "scope",
+                    name: "项目范围管理",
+                    color: "scope",
+                    icon: "fa-list-ul",
+                    processes: [
+                        {
+                            id: "plan-scope-management",
+                            name: "规划范围管理",
+                            description: "为记录如何定义、确认和控制项目范围及产品范围，而创建范围管理计划的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（范围管理计划、需求管理计划、项目生命周期描述、开发方法）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（备选方案分析）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "范围管理计划",
+                                "需求管理计划"
+                            ]
+                        },
+                        {
+                            id: "collect-requirements",
+                            name: "收集需求",
+                            description: "为实现项目目标而确定、记录并管理相关方的需要和需求的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（范围管理计划、需求管理计划、相关方参与计划）",
+                                "项目文件（假设日志、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（头脑风暴、访谈、焦点小组、问卷调查、标杆对照）",
+                                "数据分析（文件分析）",
+                                "决策（投票、独裁型决策、多标准决策分析）",
+                                "数据表现（亲和图、思维导图）",
+                                "人际关系与团队技能（名义小组技术、观察与交谈、引导）",
+                                "系统交互图",
+                                "原型法"
+                            ],
+                            outputs: [
+                                "需求文件",
+                                "需求跟踪矩阵"
+                            ]
+                        },
+                        {
+                            id: "define-scope",
+                            name: "定义范围",
+                            description: "制定项目和产品详细描述的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（范围管理计划）",
+                                "项目文件（需求文件、项目团队派工单、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（备选方案分析）",
+                                "决策（多标准决策分析）",
+                                "人际关系与团队技能（引导）",
+                                "产品分析"
+                            ],
+                            outputs: [
+                                "项目范围说明书",
+                                "项目文件更新（假设日志、需求文件、需求跟踪矩阵、相关方登记册）"
+                            ]
+                        },
+                        {
+                            id: "create-wbs",
+                            name: "创建工作分解结构",
+                            description: "将项目可交付成果和项目工作分解为较小的、更易于管理的组件的过程。",
+                            inputs: [
+                                "项目管理计划（范围管理计划）",
+                                "项目文件（项目范围说明书、需求文件）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "分解",
+                                "滚动式规划"
+                            ],
+                            outputs: [
+                                "范围基准",
+                                "项目文件更新（假设日志、需求文件）"
+                            ]
+                        },
+                        {
+                            id: "validate-scope",
+                            name: "确认范围",
+                            description: "正式验收已完成的项目可交付成果的过程。",
+                            inputs: [
+                                "项目管理计划（范围管理计划、需求管理计划、范围基准）",
+                                "项目文件（需求文件、需求跟踪矩阵）",
+                                "核实的可交付成果",
+                                "工作绩效数据"
+                            ],
+                            tools: [
+                                "检查",
+                                "决策（投票）"
+                            ],
+                            outputs: [
+                                "验收的可交付成果",
+                                "工作绩效信息",
+                                "变更请求",
+                                "项目文件更新（需求文件、需求跟踪矩阵）"
+                            ]
+                        },
+                        {
+                            id: "control-scope",
+                            name: "控制范围",
+                            description: "监督项目和产品的范围状态，管理范围基准变更的过程。",
+                            inputs: [
+                                "项目管理计划（范围管理计划、需求管理计划、变更管理计划、范围基准、绩效测量基准）",
+                                "项目文件（需求文件、需求跟踪矩阵、经验教训登记册）",
+                                "工作绩效数据",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "数据分析（偏差分析、趋势分析）",
+                                "决策",
+                                "人际关系与团队技能（引导）",
+                                "检查"
+                            ],
+                            outputs: [
+                                "工作绩效信息",
+                                "变更请求",
+                                "项目管理计划更新（范围基准、进度基准、成本基准、绩效测量基准）",
+                                "项目文件更新（需求文件、需求跟踪矩阵、经验教训登记册）",
+                                "组织过程资产更新"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "schedule",
+                    name: "项目进度管理",
+                    color: "schedule",
+                    icon: "fa-clock-o",
+                    processes: [
+                        {
+                            id: "plan-schedule-management",
+                            name: "规划进度管理",
+                            description: "为规划、编制、管理、执行和控制项目进度而制定政策、程序和文档的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（范围管理计划）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（备选方案分析）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "进度管理计划"
+                            ]
+                        },
+                        {
+                            id: "define-activities",
+                            name: "定义活动",
+                            description: "识别和记录为完成项目可交付成果而需采取的具体行动的过程。",
+                            inputs: [
+                                "项目管理计划（进度管理计划、范围基准）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "分解",
+                                "滚动式规划",
+                                "会议"
+                            ],
+                            outputs: [
+                                "活动清单",
+                                "活动属性",
+                                "里程碑清单"
+                            ]
+                        },
+                        {
+                            id: "sequence-activities",
+                            name: "排列活动顺序",
+                            description: "识别和记录项目活动之间关系的过程。",
+                            inputs: [
+                                "项目管理计划（进度管理计划）",
+                                "项目文件（活动清单、活动属性、里程碑清单）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "紧前关系绘图法",
+                                "确定依赖关系",
+                                "提前量和滞后量",
+                                "项目管理信息系统"
+                            ],
+                            outputs: [
+                                "项目进度网络图",
+                                "项目文件更新（活动属性、里程碑清单、风险登记册）"
+                            ]
+                        },
+                        {
+                            id: "estimate-activity-durations",
+                            name: "估算活动持续时间",
+                            description: "根据资源估算的结果，估算完成每项活动所需工作时段数的过程。",
+                            inputs: [
+                                "项目管理计划（进度管理计划、范围基准）",
+                                "项目文件（活动清单、活动属性、里程碑清单、项目团队派工单、资源分解结构、资源日历、资源需求、风险登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "类比估算",
+                                "参数估算",
+                                "三点估算",
+                                "自下而上估算",
+                                "数据分析（备选方案分析、储备分析）",
+                                "决策（投票）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "持续时间估算",
+                                "估算依据",
+                                "项目文件更新（活动属性、假设日志、经验教训登记册、风险登记册）"
+                            ]
+                        },
+                        {
+                            id: "develop-schedule",
+                            name: "制定进度计划",
+                            description: "分析活动顺序、持续时间、资源需求和进度制约因素，创建项目进度模型，从而落实项目执行和监控的过程。",
+                            inputs: [
+                                "项目管理计划（进度管理计划、范围基准）",
+                                "项目文件（活动清单、活动属性、项目进度网络图、活动持续时间估算、估算依据、项目团队派工单、资源日历、资源需求、风险登记册）",
+                                "协议",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "进度网络分析",
+                                "关键路径法",
+                                "资源优化",
+                                "数据分析（假设情景分析、模拟）",
+                                "提前量和滞后量",
+                                "进度压缩",
+                                "项目管理信息系统",
+                                "敏捷发布规划",
+                                "会议"
+                            ],
+                            outputs: [
+                                "项目进度计划",
+                                "进度基准",
+                                "进度数据",
+                                "项目日历",
+                                "变更请求",
+                                "项目管理计划更新（进度管理计划、成本基准）",
+                                "项目文件更新（活动属性、假设日志、持续时间估算、经验教训登记册、资源需求、风险登记册）"
+                            ]
+                        },
+                        {
+                            id: "control-schedule",
+                            name: "控制进度",
+                            description: "监督项目状态，以更新项目进度，管理进度基准变更的过程。",
+                            inputs: [
+                                "项目管理计划（进度管理计划、进度基准、范围基准、绩效测量基准）",
+                                "项目文件（经验教训登记册、项目日历、项目进度计划、资源日历、进度数据）",
+                                "工作绩效数据",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "数据分析（挣值分析、迭代燃尽图、绩效审查、趋势分析、偏差分析、假设情景分析）",
+                                "关键路径法",
+                                "项目管理信息系统",
+                                "资源优化",
+                                "提前量和滞后量",
+                                "进度压缩"
+                            ],
+                            outputs: [
+                                "工作绩效信息",
+                                "进度预测",
+                                "变更请求",
+                                "项目管理计划更新（进度管理计划、进度基准、成本基准、绩效测量基准）",
+                                "项目文件更新（日历、经验教训登记册、项目进度计划、资源日历、风险登记册、进度数据）",
+                                "组织过程资产更新"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "cost",
+                    name: "项目成本管理",
+                    color: "cost",
+                    icon: "fa-money",
+                    processes: [
+                        {
+                            id: "plan-cost-management",
+                            name: "规划成本管理",
+                            description: "确定如何估算、预算、管理、执行和控制项目成本的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（范围管理计划、进度管理计划）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（备选方案分析）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "成本管理计划"
+                            ]
+                        },
+                        {
+                            id: "estimate-costs",
+                            name: "估算成本",
+                            description: "对完成项目工作所需资源成本进行近似估算的过程。",
+                            inputs: [
+                                "项目管理计划（成本管理计划、质量管理计划、范围基准、项目进度计划、资源管理计划、风险管理计划）",
+                                "项目文件（经验教训登记册、项目进度计划、资源需求、风险登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "类比估算",
+                                "参数估算",
+                                "自下而上估算",
+                                "三点估算",
+                                "数据分析（备选方案分析、储备分析、质量成本）",
+                                "项目管理信息系统",
+                                "决策（投票）"
+                            ],
+                            outputs: [
+                                "成本估算",
+                                "估算依据",
+                                "项目文件更新（假设日志、经验教训登记册、风险登记册）"
+                            ]
+                        },
+                        {
+                            id: "determine-budget",
+                            name: "制定预算",
+                            description: "汇总所有单个活动或工作包的估算成本，建立一个经批准的成本基准的过程。",
+                            inputs: [
+                                "项目管理计划（成本管理计划、资源管理计划、范围基准、项目进度计划、风险登记册）",
+                                "项目文件（估算依据、成本估算、项目进度计划、资源日历、风险登记册）",
+                                "商业文件（商业论证、效益管理计划）",
+                                "协议",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "成本汇总",
+                                "数据分析（储备分析）",
+                                "历史信息审核",
+                                "资金限制平衡",
+                                "融资"
+                            ],
+                            outputs: [
+                                "成本基准",
+                                "项目资金需求",
+                                "项目文件更新（成本估算、项目进度计划、风险登记册）"
+                            ]
+                        },
+                        {
+                            id: "control-costs",
+                            name: "控制成本",
+                            description: "监督项目状态，以更新项目成本，管理成本基准变更的过程。",
+                            inputs: [
+                                "项目管理计划（成本管理计划、成本基准、绩效测量基准）",
+                                "项目文件（经验教训登记册）",
+                                "工作绩效数据",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（挣值分析、偏差分析、趋势分析、储备分析）",
+                                "项目管理信息系统",
+                                "会议"
+                            ],
+                            outputs: [
+                                "工作绩效信息",
+                                "成本预测",
+                                "变更请求",
+                                "项目管理计划更新（成本管理计划、成本基准、绩效测量基准）",
+                                "项目文件更新（经验教训登记册、估算依据、成本估算）",
+                                "组织过程资产更新"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "quality",
+                    name: "项目质量管理",
+                    color: "quality",
+                    icon: "fa-check-circle",
+                    processes: [
+                        {
+                            id: "plan-quality-management",
+                            name: "规划质量管理",
+                            description: "识别项目及其可交付成果的质量要求和标准，并书面描述项目将如何证明符合质量要求的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（范围基准、进度基准、成本基准）",
+                                "项目文件（需求文件、风险登记册、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（标杆对照、头脑风暴、访谈）",
+                                "数据分析（成本效益分析、质量成本）",
+                                "决策（多标准决策分析）",
+                                "数据表现（流程图、逻辑数据模型、矩阵图、思维导图）",
+                                "测试与检查规划",
+                                "会议"
+                            ],
+                            outputs: [
+                                "质量管理计划",
+                                "质量测量指标",
+                                "项目管理计划更新",
+                                "项目文件更新（经验教训登记册、需求文件、风险登记册、相关方登记册）"
+                            ]
+                        },
+                        {
+                            id: "manage-quality",
+                            name: "管理质量",
+                            description: "把组织的质量政策用于项目，并将质量管理计划转化为可执行的质量活动的过程。",
+                            inputs: [
+                                "项目管理计划（质量管理计划、范围基准、进度基准、成本基准）",
+                                "项目文件（质量测量指标、质量核对单、经验教训登记册、风险报告）",
+                                "批准的变更请求",
+                                "工作绩效数据",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "数据收集（核对单、核查表）",
+                                "数据分析（备选方案分析、文件分析、过程分析、根本原因分析）",
+                                "决策（多标准决策分析）",
+                                "数据表现（亲和图、因果图、流程图、直方图、矩阵图、散点图）",
+                                "审计",
+                                "设计用于X",
+                                "问题解决",
+                                "质量改进方法"
+                            ],
+                            outputs: [
+                                "质量报告",
+                                "测试与评估文件",
+                                "变更请求",
+                                "项目管理计划更新（质量管理计划、范围基准、进度基准、成本基准）",
+                                "项目文件更新（问题日志、经验教训登记册、风险登记册、测试与评估文件）"
+                            ]
+                        },
+                        {
+                            id: "control-quality",
+                            name: "控制质量",
+                            description: "为了评估绩效，确保项目输出完整、正确，并满足客户期望，而监督和记录质量管理活动执行结果的过程。",
+                            inputs: [
+                                "项目管理计划（质量管理计划、范围基准）",
+                                "项目文件（质量测量指标、质量核对单、测试与评估文件）",
+                                "批准的变更请求",
+                                "可交付成果",
+                                "工作绩效数据",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "数据收集（核对单、核查表、统计抽样、问卷调查）",
+                                "数据分析（绩效审查、根本原因分析）",
+                                "检查",
+                                "测试/产品评估",
+                                "数据表现（因果图、控制图、直方图、散点图）"
+                            ],
+                            outputs: [
+                                "质量控制测量结果",
+                                "核实的可交付成果",
+                                "工作绩效信息",
+                                "变更请求",
+                                "项目管理计划更新（质量管理计划）",
+                                "项目文件更新（问题日志、经验教训登记册、测试与评估文件）"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "resources",
+                    name: "项目资源管理",
+                    color: "resources",
+                    icon: "fa-users",
+                    processes: [
+                        {
+                            id: "plan-resource-management",
+                            name: "规划资源管理",
+                            description: "定义如何估算、获取、管理和利用实物以及团队项目资源的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（质量管理计划、范围基准）",
+                                "项目文件（项目进度计划、需求文件、风险登记册、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（头脑风暴、访谈）",
+                                "数据分析（备选方案分析）",
+                                "组织理论",
+                                "会议"
+                            ],
+                            outputs: [
+                                "资源管理计划",
+                                "团队章程",
+                                "项目文件更新（假设日志、风险登记册）"
+                            ]
+                        },
+                        {
+                            id: "estimate-activity-resources",
+                            name: "估算活动资源",
+                            description: "估算执行项目所需的团队资源，以及材料、设备和用品的类型和数量的过程。",
+                            inputs: [
+                                "项目管理计划（资源管理计划、范围基准）",
+                                "项目文件（活动清单、活动属性、资源日历、风险登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "自下而上估算",
+                                "类比估算",
+                                "参数估算",
+                                "数据分析（备选方案分析）",
+                                "项目管理信息系统",
+                                "会议"
+                            ],
+                            outputs: [
+                                "资源需求",
+                                "估算依据",
+                                "资源分解结构",
+                                "项目文件更新（活动属性、假设日志、经验教训登记册）"
+                            ]
+                        },
+                        {
+                            id: "acquire-resources",
+                            name: "获取资源",
+                            description: "获取项目所需的团队成员、设施、设备、材料、用品和其他资源的过程。",
+                            inputs: [
+                                "项目管理计划（资源管理计划、采购管理计划、成本基准）",
+                                "项目文件（项目进度计划、资源日历、资源需求、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "决策（多标准决策分析）",
+                                "人际关系与团队技能（谈判）",
+                                "预分派",
+                                "虚拟团队"
+                            ],
+                            outputs: [
+                                "实物资源分配单",
+                                "项目团队派工单",
+                                "资源日历",
+                                "变更请求",
+                                "项目管理计划更新（资源管理计划、成本基准）",
+                                "项目文件更新（经验教训登记册、项目进度计划、资源分解结构、资源需求、风险登记册、相关方登记册）"
+                            ]
+                        },
+                        {
+                            id: "develop-team",
+                            name: "建设团队",
+                            description: "提高工作能力，促进团队成员互动，改善团队整体氛围，以提高项目绩效的过程。",
+                            inputs: [
+                                "项目管理计划（资源管理计划）",
+                                "项目文件（团队章程、项目人员分派、资源日历）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "集中办公",
+                                "虚拟团队",
+                                "沟通技术",
+                                "人际关系与团队技能（冲突管理、影响力、激励、谈判、团队建设）",
+                                "认可与奖励",
+                                "培训",
+                                "个人和团队评估",
+                                "会议"
+                            ],
+                            outputs: [
+                                "团队绩效评价",
+                                "变更请求",
+                                "项目管理计划更新（资源管理计划）",
+                                "项目文件更新（经验教训登记册、项目进度计划、项目团队派工单、资源日历、团队章程）"
+                            ]
+                        },
+                        {
+                            id: "manage-team",
+                            name: "管理团队",
+                            description: "跟踪团队成员工作表现，提供反馈，解决问题并管理团队变更，以优化项目绩效的过程。",
+                            inputs: [
+                                "项目管理计划（资源管理计划）",
+                                "项目文件（问题日志、项目团队派工单、团队章程、绩效报告）",
+                                "工作绩效数据",
+                                "团队绩效评价",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "人际关系与团队技能（冲突管理、决策、情商、影响力、领导力）",
+                                "项目管理信息系统"
+                            ],
+                            outputs: [
+                                "变更请求",
+                                "项目管理计划更新（资源管理计划、进度基准、成本基准）",
+                                "项目文件更新（问题日志、经验教训登记册、项目团队派工单、绩效报告）",
+                                "工作绩效信息"
+                            ]
+                        },
+                        {
+                            id: "control-resources",
+                            name: "控制资源",
+                            description: "确保按计划为项目分配资源，以及根据资源使用计划监督资源实际使用情况，并采取必要纠正措施的过程。",
+                            inputs: [
+                                "项目管理计划（资源管理计划）",
+                                "项目文件（问题日志、实物资源分配单、项目进度计划、资源分解结构、资源需求、风险登记册）",
+                                "工作绩效数据",
+                                "协议",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "数据分析（备选方案分析、成本效益分析、绩效审查、趋势分析）",
+                                "问题解决",
+                                "人际关系与团队技能（谈判、影响力）",
+                                "项目管理信息系统"
+                            ],
+                            outputs: [
+                                "工作绩效信息",
+                                "变更请求",
+                                "项目管理计划更新（资源管理计划、进度基准、成本基准）",
+                                "项目文件更新（问题日志、实物资源分配单、资源分解结构、资源需求、风险登记册）"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "communications",
+                    name: "项目沟通管理",
+                    color: "communications",
+                    icon: "fa-comments",
+                    processes: [
+                        {
+                            id: "plan-communications-management",
+                            name: "规划沟通管理",
+                            description: "基于每个相关方或相关方群体的信息需求、可用的组织资产，以及具体项目的需求，为项目沟通活动制定恰当的方法和计划的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（资源管理计划、相关方参与计划）",
+                                "项目文件（需求文件、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "沟通需求分析",
+                                "沟通技术",
+                                "沟通模型",
+                                "沟通方法",
+                                "人际关系与团队技能（沟通风格评估、政治意识、文化意识）",
+                                "数据表现（相关方参与度评估矩阵）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "沟通管理计划",
+                                "项目管理计划更新（相关方参与计划）",
+                                "项目文件更新（相关方登记册）"
+                            ]
+                        },
+                        {
+                            id: "manage-communications",
+                            name: "管理沟通",
+                            description: "确保项目信息及时且恰当地收集、生成、发布、存储、检索、管理、监督和最终处置的过程。",
+                            inputs: [
+                                "项目管理计划（沟通管理计划、相关方参与计划）",
+                                "项目文件（变更日志、问题日志、经验教训登记册、质量报告、风险报告、相关方登记册）",
+                                "工作绩效报告",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "沟通技术",
+                                "沟通方法",
+                                "沟通技能（积极倾听、澄清、演示、提问、反馈、非语言沟通、人际关系技能）",
+                                "项目管理信息系统",
+                                "项目报告",
+                                "人际关系与团队技能（冲突管理、文化意识、会议管理、网络、政治意识）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "项目沟通记录",
+                                "项目管理计划更新（沟通管理计划、相关方参与计划）",
+                                "项目文件更新（问题日志、经验教训登记册、项目进度计划、风险登记册、相关方登记册）"
+                            ]
+                        },
+                        {
+                            id: "monitor-communications",
+                            name: "监督沟通",
+                            description: "确保满足项目及其相关方的信息需求的过程。",
+                            inputs: [
+                                "项目管理计划（沟通管理计划、相关方参与计划）",
+                                "项目文件（问题日志、经验教训登记册、项目沟通记录）",
+                                "工作绩效数据",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "项目管理信息系统",
+                                "数据分析（相关方参与度评估矩阵）",
+                                "人际关系与团队技能（观察、交谈）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "工作绩效信息",
+                                "变更请求",
+                                "项目管理计划更新（沟通管理计划、相关方参与计划）",
+                                "项目文件更新（问题日志、经验教训登记册、相关方登记册）",
+                                "组织过程资产更新"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "risk",
+                    name: "项目风险管理",
+                    color: "risk",
+                    icon: "fa-shield",
+                    processes: [
+                        {
+                            id: "plan-risk-management",
+                            name: "规划风险管理",
+                            description: "定义如何实施项目风险管理活动的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（范围管理计划、成本管理计划、进度管理计划、质量管理计划、资源管理计划、相关方参与计划）",
+                                "项目文件（相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（相关方分析）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "风险管理计划"
+                            ]
+                        },
+                        {
+                            id: "identify-risks",
+                            name: "识别风险",
+                            description: "识别单个项目风险，以及整体项目风险的来源，并记录风险特征的过程。",
+                            inputs: [
+                                "项目管理计划（风险管理计划、范围基准、进度基准、成本基准、质量管理计划、资源管理计划、相关方参与计划）",
+                                "项目文件（假设日志、成本估算、持续时间估算、问题日志、经验教训登记册、需求文件、资源需求、相关方登记册）",
+                                "协议",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（头脑风暴、核对单分析、访谈）",
+                                "数据分析（根本原因分析、假设条件和制约因素分析、SWOT分析、文件分析）",
+                                "数据表现（因果图、系统或过程流程图、影响图）",
+                                "人际关系与团队技能（引导）",
+                                "提示清单",
+                                "会议"
+                            ],
+                            outputs: [
+                                "风险登记册",
+                                "风险报告",
+                                "项目文件更新（假设日志、问题日志、经验教训登记册）"
+                            ]
+                        },
+                        {
+                            id: "perform-qualitative-risk-analysis",
+                            name: "实施定性风险分析",
+                            description: "通过评估单个项目风险发生的概率和影响以及其他特征，对风险进行优先级排序，从而为后续分析或行动提供基础的过程。",
+                            inputs: [
+                                "项目管理计划（风险管理计划）",
+                                "项目文件（风险登记册、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（访谈）",
+                                "数据分析（风险数据质量评估、风险概率和影响评估、其他风险参数评估）",
+                                "数据表现（概率和影响矩阵、层级图）",
+                                "人际关系与团队技能（引导）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "项目文件更新（风险登记册、风险报告）"
+                            ]
+                        },
+                        {
+                            id: "perform-quantitative-risk-analysis",
+                            name: "实施定量风险分析",
+                            description: "就已识别的单个项目风险和不确定性的其他来源对项目整体目标的综合影响进行定量分析的过程。",
+                            inputs: [
+                                "项目管理计划（风险管理计划、范围基准、进度基准、成本基准）",
+                                "项目文件（风险登记册、风险报告、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（访谈）",
+                                "数据分析（模拟、敏感性分析、决策树分析、影响图）",
+                                "人际关系与团队技能（引导）"
+                            ],
+                            outputs: [
+                                "项目文件更新（风险登记册、风险报告）"
+                            ]
+                        },
+                        {
+                            id: "plan-risk-responses",
+                            name: "规划风险应对",
+                            description: "为处理整体项目风险敞口，以及应对单个项目风险，而制定可选方案、选择应对策略并商定应对行动的过程。",
+                            inputs: [
+                                "项目管理计划（风险管理计划、资源管理计划、成本基准）",
+                                "项目文件（风险登记册、风险报告、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据分析（备选方案分析、成本效益分析）",
+                                "决策（多标准决策分析）",
+                                "人际关系与团队技能（引导）"
+                            ],
+                            outputs: [
+                                "变更请求",
+                                "项目管理计划更新（进度管理计划、成本管理计划、质量管理计划、资源管理计划、采购管理计划、范围基准、进度基准、成本基准）",
+                                "项目文件更新（风险登记册、风险报告、经验教训登记册、项目进度计划、成本预测、相关方登记册）"
+                            ]
+                        },
+                        {
+                            id: "implement-risk-responses",
+                            name: "实施风险应对",
+                            description: "执行商定的风险应对计划的过程。",
+                            inputs: [
+                                "项目管理计划（风险管理计划、风险登记册）",
+                                "项目文件（经验教训登记册、风险报告）",
+                                "批准的变更请求",
+                                "工作绩效数据",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "人际关系与团队技能（影响力、谈判）",
+                                "项目管理信息系统"
+                            ],
+                            outputs: [
+                                "变更请求",
+                                "项目文件更新（问题日志、经验教训登记册、项目团队派工单、风险登记册、风险报告）",
+                                "工作绩效数据"
+                            ]
+                        },
+                        {
+                            id: "monitor-risks",
+                            name: "监督风险",
+                            description: "在整个项目期间，监督商定的风险应对计划的实施、跟踪已识别风险、识别和分析新风险，以及评估风险管理有效性的过程。",
+                            inputs: [
+                                "项目管理计划（风险管理计划、风险登记册、相关方参与计划）",
+                                "项目文件（问题日志、经验教训登记册、风险报告）",
+                                "工作绩效数据",
+                                "工作绩效报告",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "数据分析（技术绩效分析、储备分析）",
+                                "审计",
+                                "会议"
+                            ],
+                            outputs: [
+                                "工作绩效信息",
+                                "变更请求",
+                                "项目管理计划更新（风险管理计划、进度基准、成本基准）",
+                                "项目文件更新（风险登记册、风险报告、问题日志、经验教训登记册）",
+                                "组织过程资产更新"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "procurement",
+                    name: "项目采购管理",
+                    color: "procurement",
+                    icon: "fa-shopping-cart",
+                    processes: [
+                        {
+                            id: "plan-procurement-management",
+                            name: "规划采购管理",
+                            description: "记录项目采购决策，明确采购方法，识别潜在卖方的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（范围管理计划、质量管理计划、资源管理计划、范围基准、进度基准、成本基准）",
+                                "项目文件（需求文件、风险登记册、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（市场调研）",
+                                "数据分析（自制或外购分析、供方选择分析）",
+                                "来源选择分析",
+                                "会议"
+                            ],
+                            outputs: [
+                                "采购管理计划",
+                                "采购策略",
+                                "招标文件（建议书邀请函、信息邀请书、报价邀请书、投标邀请书、招标通知、谈判邀请书）",
+                                "采购工作说明书",
+                                "供方选择标准",
+                                "自制或外购决策",
+                                "独立成本估算",
+                                "变更请求",
+                                "项目文件更新（经验教训登记册、里程碑清单、需求文件、需求跟踪矩阵、风险登记册、相关方登记册）"
+                            ]
+                        },
+                        {
+                            id: "conduct-procurements",
+                            name: "实施采购",
+                            description: "获取卖方应答、选择卖方并授予合同的过程。",
+                            inputs: [
+                                "项目管理计划（采购管理计划、范围基准）",
+                                "项目文件（采购文件、供方选择标准、独立成本估算、风险登记册、相关方登记册）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "广告",
+                                "投标人会议",
+                                "数据分析（建议书评估）",
+                                "人际关系与团队技能（谈判）"
+                            ],
+                            outputs: [
+                                "选定的卖方",
+                                "协议",
+                                "变更请求",
+                                "项目管理计划更新（需求管理计划、质量管理计划、资源管理计划、沟通管理计划、风险登记册、采购管理计划、范围基准、进度基准、成本基准）",
+                                "项目文件更新（经验教训登记册、需求文件、需求跟踪矩阵、风险登记册、相关方登记册）"
+                            ]
+                        },
+                        {
+                            id: "control-procurements",
+                            name: "控制采购",
+                            description: "管理采购关系，监督合同绩效，实施必要的变更和纠偏，以及关闭合同的过程。",
+                            inputs: [
+                                "项目管理计划（采购管理计划、范围基准、需求管理计划、沟通管理计划、风险管理计划、进度基准、成本基准）",
+                                "项目文件（需求文件、需求跟踪矩阵、采购文件、协议、卖方绩效报告、批准的变更请求、工作绩效数据）",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "索赔管理",
+                                "数据分析（绩效审查、挣值分析、趋势分析）",
+                                "检查",
+                                "审计",
+                                "人际关系与团队技能（谈判）"
+                            ],
+                            outputs: [
+                                " closed procurements",
+                                "工作绩效信息",
+                                "采购文档更新",
+                                "变更请求",
+                                "项目管理计划更新（采购管理计划、进度基准、成本基准、质量管理计划、资源管理计划、沟通管理计划、风险登记册）",
+                                "项目文件更新（经验教训登记册、资源需求、需求跟踪矩阵、风险登记册、相关方登记册）",
+                                "组织过程资产更新"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "stakeholders",
+                    name: "项目相关方管理",
+                    color: "stakeholders",
+                    icon: "fa-handshake-o",
+                    processes: [
+                        {
+                            id: "identify-stakeholders",
+                            name: "识别相关方",
+                            description: "识别与项目相关的所有人员、群体或组织，分析和记录他们的利益、参与度、相互依赖性、影响力和对项目成功的潜在影响的过程。",
+                            inputs: [
+                                "项目章程",
+                                "商业文件（商业论证、效益管理计划）",
+                                "项目管理计划（沟通管理计划、相关方参与计划）",
+                                "项目文件（变更日志、问题日志、需求文件）",
+                                "协议",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（问卷和调查、头脑风暴、访谈）",
+                                "数据分析（相关方分析、文件分析）",
+                                "数据表现（相关方映射分析/表现）",
+                                "人际关系与团队技能（识别相关方）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "相关方登记册",
+                                "变更请求",
+                                "项目管理计划更新（需求管理计划、沟通管理计划、风险管理计划、相关方参与计划）",
+                                "项目文件更新（假设日志、问题日志、风险登记册）"
+                            ]
+                        },
+                        {
+                            id: "plan-stakeholder-engagement",
+                            name: "规划相关方参与",
+                            description: "根据相关方的需求、期望、利益和对项目的潜在影响，制定项目相关方参与项目的方法的过程。",
+                            inputs: [
+                                "项目章程",
+                                "项目管理计划（资源管理计划、沟通管理计划、风险管理计划）",
+                                "项目文件（相关方登记册、需求文件）",
+                                "协议",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "数据收集（标杆对照）",
+                                "数据分析（假设条件和制约因素分析、相关方分析）",
+                                "数据表现（思维导图、相关方参与度评估矩阵）",
+                                "决策（优先级排序）",
+                                "人际关系与团队技能（冲突管理、引导、会议管理）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "相关方参与计划"
+                            ]
+                        },
+                        {
+                            id: "manage-stakeholder-engagement",
+                            name: "管理相关方参与",
+                            description: "与相关方进行沟通和协作，以满足其需求与期望，解决问题，并促进相关方合理参与项目活动的过程。",
+                            inputs: [
+                                "项目管理计划（沟通管理计划、风险管理计划、相关方参与计划、变更管理计划）",
+                                "项目文件（变更日志、问题日志、经验教训登记册、相关方登记册）",
+                                "工作绩效报告",
+                                "变更请求",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "专家判断",
+                                "沟通技能（反馈）",
+                                "人际关系与团队技能（冲突管理、文化意识、谈判、观察和交谈、政治意识）",
+                                "基本规则",
+                                "会议"
+                            ],
+                            outputs: [
+                                "变更请求",
+                                "项目管理计划更新（沟通管理计划、相关方参与计划）",
+                                "项目文件更新（变更日志、问题日志、经验教训登记册、相关方登记册）",
+                                "组织过程资产更新"
+                            ]
+                        },
+                        {
+                            id: "monitor-stakeholder-engagement",
+                            name: "监督相关方参与",
+                            description: "监督项目相关方关系，并通过修订参与策略和计划来引导相关方合理参与项目的过程。",
+                            inputs: [
+                                "项目管理计划（资源管理计划、沟通管理计划、相关方参与计划）",
+                                "项目文件（问题日志、经验教训登记册、相关方登记册）",
+                                "工作绩效数据",
+                                "工作绩效报告",
+                                "事业环境因素",
+                                "组织过程资产"
+                            ],
+                            tools: [
+                                "数据分析（备选方案分析、根本原因分析、相关方参与度评估矩阵）",
+                                "决策（优先级排序）",
+                                "人际关系与团队技能（观察和交谈、引导）",
+                                "会议"
+                            ],
+                            outputs: [
+                                "工作绩效信息",
+                                "变更请求",
+                                "项目管理计划更新（资源管理计划、沟通管理计划、相关方参与计划）",
+                                "项目文件更新（问题日志、经验教训登记册、相关方登记册）",
+                                "组织过程资产更新"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // 全局状态变量
+        const state = {
+            selectedKnowledgeArea: null,
+            selectedProcess: null,
+            // 新增滑动相关状态
+            currentSlideIndex: 0,
+            startX: 0,
+            startY: 0,  // 新增Y轴起始位置
+            isDragging: false,
+            isHorizontalSwipe: null  // 标识是否为水平滑动
+        };
+
+        // DOM元素引用
+        const elements = {
+            // 桌面端元素
+            knowledgeAreasDesktop: document.getElementById('knowledge-areas-desktop'),
+            processesContainerDesktop: document.getElementById('processes-container-desktop'),
+            ittoContainerDesktop: document.getElementById('itto-container-desktop'),
+            
+            // 移动端元素
+            openAreasModalBtn: document.getElementById('open-areas-modal'),
+            closeAreasModalBtnTop: document.getElementById('close-areas-modal-top'),
+            closeAreasModalBtnBottom: document.getElementById('close-areas-modal-bottom'),
+            areasModal: document.getElementById('areas-modal'),
+            areasModalOverlay: document.getElementById('areas-modal-overlay'),
+            areasModalContent: document.getElementById('areas-modal-content'),
+            currentAreaName: document.getElementById('current-area-name'),
+            processesTabsMobile: document.getElementById('processes-tabs-mobile'),
+            processesTabsMobileContainer: document.getElementById('processes-tabs-mobile-container'),
+            mobileIttoContent: document.getElementById('mobile-itto-content'),
+            mobileIttoContainer: document.getElementById('mobile-itto-container'),
+            
+            // 信息弹窗元素
+            infoButton: document.getElementById('info-button'),
+            infoModal: document.getElementById('info-modal'),
+            closeInfoModalBtn: document.getElementById('close-info-modal'),
+            infoModalOverlay: document.getElementById('info-modal-overlay'),
+            
+            // 新增滑动相关元素
+            ittoSwipeContainer: null,
+            ittoSwipeWrapper: null
+        };
+
+        // 初始化桌面端界面
+        function initDesktop() {
+            renderKnowledgeAreas(elements.knowledgeAreasDesktop);
+        }
+
+        // 初始化移动端界面
+        function initMobile() {
+            // 渲染知识领域弹窗内容
+            renderKnowledgeAreasModal();
+            
+            // 绑定弹窗事件 - 顶部和底部关闭按钮
+            elements.openAreasModalBtn.addEventListener('click', openKnowledgeAreasModal);
+            elements.closeAreasModalBtnTop.addEventListener('click', closeKnowledgeAreasModal);
+            elements.closeAreasModalBtnBottom.addEventListener('click', closeKnowledgeAreasModal);
+            elements.areasModalOverlay.addEventListener('click', closeKnowledgeAreasModal);
+            
+            // 绑定信息弹窗事件
+            elements.infoButton.addEventListener('click', openInfoModal);
+            elements.closeInfoModalBtn.addEventListener('click', closeInfoModal);
+            elements.infoModalOverlay.addEventListener('click', closeInfoModal);
+            
+            // 默认选中第一个知识领域
+            if (projectManagementData.knowledgeAreas.length > 0) {
+                selectKnowledgeArea(projectManagementData.knowledgeAreas[0]);
+            }
+        }
+
+        // 打开知识领域弹窗（全屏）
+        function openKnowledgeAreasModal() {
+            elements.areasModal.classList.remove('hidden');
+            setTimeout(() => {
+                elements.areasModalOverlay.classList.remove('overlay-hidden');
+                elements.areasModal.querySelector('.mobile-panel').classList.remove('panel-exit');
+                elements.areasModal.querySelector('.mobile-panel').classList.add('panel-enter');
+            }, 10);
+        }
+
+        // 关闭知识领域弹窗
+        function closeKnowledgeAreasModal() {
+            elements.areasModalOverlay.classList.add('overlay-hidden');
+            elements.areasModal.querySelector('.mobile-panel').classList.remove('panel-enter');
+            elements.areasModal.querySelector('.mobile-panel').classList.add('panel-exit');
+            
+            setTimeout(() => {
+                elements.areasModal.classList.add('hidden');
+            }, 300);
+        }
+
+        // 打开信息弹窗
+        function openInfoModal() {
+            elements.infoModal.classList.remove('hidden');
+            // 使用CSS过渡动画替代之前的动画
+            setTimeout(() => {
+                elements.infoModalOverlay.classList.remove('overlay-hidden');
+                const modalContent = elements.infoModal.querySelector('div.bg-card');
+                modalContent.classList.add('opacity-100', 'scale-100');
+                modalContent.classList.remove('opacity-0', 'scale-95');
+            }, 10);
+        }
+
+        // 关闭信息弹窗
+        function closeInfoModal() {
+            elements.infoModalOverlay.classList.add('overlay-hidden');
+            const modalContent = elements.infoModal.querySelector('div.bg-card');
+            modalContent.classList.remove('opacity-100', 'scale-100');
+            modalContent.classList.add('opacity-0', 'scale-95');
+            
+            setTimeout(() => {
+                elements.infoModal.classList.add('hidden');
+            }, 300);
+        }
+
+        // 渲染知识领域弹窗内容（全屏）
+        function renderKnowledgeAreasModal() {
+            elements.areasModalContent.innerHTML = '';
+            
+            // 添加ITTO说明卡片
+            const ittoInfo = document.createElement('div');
+            ittoInfo.className = 'mb-4 p-3 bg-primary/5 rounded-lg border border-primary/20';
+            ittoInfo.innerHTML = `
+                <h3 class="font-semibold text-primary mb-2 flex items-center text-sm">
+                    <i class="fa fa-info-circle mr-2"></i>关于ITTO
+                </h3>
+                <ul class="text-xs text-gray-600 space-y-1">
+                    <li><span class="font-medium">输入(I)</span>：启动过程所需的材料、文档或前期成果</li>
+                    <li><span class="font-medium">工具与技术(TT)</span>：用于处理输入以产生输出的方法或机制</li>
+                    <li><span class="font-medium">输出(O)</span>：过程的成果或结果</li>
+                </ul>
+            `;
+            elements.areasModalContent.appendChild(ittoInfo);
+            
+            // 添加知识领域列表
+            projectManagementData.knowledgeAreas.forEach(area => {
+                const areaElement = document.createElement('div');
+                areaElement.className = `process-item p-3 rounded-lg border border-gray-200 cursor-pointer flex items-center justify-between transition-colors hover:border-${area.color} mb-2 ${state.selectedKnowledgeArea?.id === area.id ? 'bg-primary/10 border-primary' : ''}`;
+                areaElement.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fa ${area.icon} text-${area.color} mr-3"></i>
+                        <span>${area.name}</span>
+                    </div>
+                    <i class="fa fa-chevron-right text-gray-400"></i>
+                `;
+                
+                areaElement.addEventListener('click', () => {
+                    selectKnowledgeArea(area);
+                    closeKnowledgeAreasModal();
+                });
+                elements.areasModalContent.appendChild(areaElement);
+            });
+        }
+
+        // 选择知识领域
+        function selectKnowledgeArea(area) {
+            state.selectedKnowledgeArea = area;
+            elements.currentAreaName.textContent = area.name;
+            
+            // 重置滑动索引
+            state.currentSlideIndex = 0;
+            
+            // 渲染子过程选项卡
+            renderProcessTabsMobile(area.processes, area.color);
+            
+            // 默认选择第一个子过程
+            if (area.processes.length > 0) {
+                selectProcess(area.processes[0], area.color);
+            } else {
+                elements.mobileIttoContent.innerHTML = `
+                    <div class="text-center text-gray-500 py-10">
+                        <p>该知识领域暂无可用子过程数据</p>
+                    </div>
+                `;
+            }
+            
+            // 更新桌面端选中状态
+            updateDesktopKnowledgeAreaSelection(area.id);
+        }
+
+        // 渲染子过程选项卡（移动端）
+        function renderProcessTabsMobile(processes, color) {
+            elements.processesTabsMobile.innerHTML = '';
+            
+            if (processes.length === 0) {
+                return;
+            }
+            
+            processes.forEach(process => {
+                const tabElement = document.createElement('button');
+                const isActive = state.selectedProcess?.id === process.id || 
+                                (!state.selectedProcess && process === processes[0]);
+                
+                tabElement.className = `process-tab ${isActive ? `process-tab-active bg-${color}` : 'process-tab-inactive'}`;
+                tabElement.textContent = process.name;
+                
+                tabElement.addEventListener('click', () => {
+                    // 更新当前滑动索引
+                    state.currentSlideIndex = processes.indexOf(process);
+                    selectProcess(process, color);
+                });
+                
+                elements.processesTabsMobile.appendChild(tabElement);
+            });
+        }
+
+        // 选择子过程并将选项卡滚动到中间
+        function selectProcess(process, color) {
+            state.selectedProcess = process;
+            
+            // 更新选项卡状态
+            document.querySelectorAll('.process-tab').forEach(tab => {
+                tab.classList.remove('process-tab-active', `bg-${color}`);
+                tab.classList.add('process-tab-inactive');
+            });
+            
+            const selectedTab = Array.from(elements.processesTabsMobile.children).find(
+                (_, index) => state.selectedKnowledgeArea.processes[index].id === process.id
+            );
+            
+            if (selectedTab) {
+                selectedTab.classList.remove('process-tab-inactive');
+                selectedTab.classList.add('process-tab-active', `bg-${color}`);
+                
+                // 将选中的选项卡滚动到容器中间
+                scrollTabToCenter(selectedTab);
+            }
+            
+            // 渲染ITTO详情（三张独立卡片）
+            renderIttoMobile(process, color);
+            
+            // 更新桌面端选中状态
+            if (state.selectedKnowledgeArea) {
+                updateDesktopProcessSelection(state.selectedKnowledgeArea.id, process.id);
+            }
+        }
+
+        // 将选中的选项卡滚动到容器中间 - 优化版本
+        function scrollTabToCenter(tabElement) {
+            if (!tabElement || !elements.processesTabsMobileContainer) return;
+            
+            // 获取容器和选项卡的位置信息
+            const container = elements.processesTabsMobileContainer;
+            const containerRect = container.getBoundingClientRect();
+            const tabRect = tabElement.getBoundingClientRect();
+            
+            // 计算选项卡在容器中的相对位置
+            const tabLeftInContainer = tabElement.offsetLeft;
+            
+            // 计算需要滚动的位置（使选项卡居中）
+            // 考虑容器的当前滚动位置
+            const targetScrollPosition = tabLeftInContainer + (tabRect.width / 2) - (containerRect.width / 2);
+            
+            // 平滑滚动到目标位置
+            container.scrollTo({
+                left: targetScrollPosition,
+                behavior: 'smooth'
+            });
+        }
+
+        // 渲染ITTO详情（移动端 - 支持滑动切换）
+        function renderIttoMobile(process, color) {
+            // 清空容器
+            elements.mobileIttoContent.innerHTML = '';
+            
+            // 获取当前知识领域的所有子过程
+            const processes = state.selectedKnowledgeArea.processes;
+            const currentProcessIndex = processes.indexOf(process);
+            
+            // 创建滑动容器
+            const swipeContainer = document.createElement('div');
+            swipeContainer.className = 'itto-swipe-container';
+            
+            // 创建滑动包装器
+            const swipeWrapper = document.createElement('div');
+            swipeWrapper.className = 'itto-swipe-wrapper';
+            
+            // 为每个子过程创建一个滑动页
+            processes.forEach((proc, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'itto-swipe-slide';
+                slide.innerHTML = `
+                    <!-- 子过程简介 -->
+                    <p class="process-description">${proc.description}</p>
+                    
+                    <!-- 输入卡片 -->
+                    <div class="itto-card border-l-4 border-${color}">
+                        <div class="itto-card-header border-${color}/20">
+                            <i class="fa fa-inbox text-${color} mr-2 text-lg"></i>
+                            <h3 class="font-bold">输入 (I)</h3>
+                            <span class="ml-auto text-xs bg-${color}/10 text-${color} px-2 py-0.5 rounded-full">${proc.inputs.length}项</span>
+                        </div>
+                        <div>
+                            <ul class="space-y-2 text-sm">
+                                ${proc.inputs.map(item => `
+                                    <li class="flex items-start">
+                                        <i class="fa fa-circle text-xs text-${color} mt-1.5 mr-2"></i>
+                                        <span>${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 工具与技术卡片 -->
+                    <div class="itto-card border-l-4 border-${color}">
+                        <div class="itto-card-header border-${color}/20">
+                            <i class="fa fa-wrench text-${color} mr-2 text-lg"></i>
+                            <h3 class="font-bold">工具与技术 (TT)</h3>
+                            <span class="ml-auto text-xs bg-${color}/10 text-${color} px-2 py-0.5 rounded-full">${proc.tools.length}项</span>
+                        </div>
+                        <div>
+                            <ul class="space-y-2 text-sm">
+                                ${proc.tools.map(item => `
+                                    <li class="flex items-start">
+                                        <i class="fa fa-circle text-xs text-${color} mt-1.5 mr-2"></i>
+                                        <span>${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 输出卡片 -->
+                    <div class="itto-card border-l-4 border-${color}">
+                        <div class="itto-card-header border-${color}/20">
+                            <i class="fa fa-file-text-o text-${color} mr-2 text-lg"></i>
+                            <h3 class="font-bold">输出 (O)</h3>
+                            <span class="ml-auto text-xs bg-${color}/10 text-${color} px-2 py-0.5 rounded-full">${proc.outputs.length}项</span>
+                        </div>
+                        <div>
+                            <ul class="space-y-2 text-sm">
+                                ${proc.outputs.map(item => `
+                                    <li class="flex items-start">
+                                        <i class="fa fa-circle text-xs text-${color} mt-1.5 mr-2"></i>
+                                        <span>${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                swipeWrapper.appendChild(slide);
+            });
+            
+            // 设置初始滑动位置
+            swipeWrapper.style.transform = `translateX(-${currentProcessIndex * 100}%)`;
+            
+            swipeContainer.appendChild(swipeWrapper);
+            elements.mobileIttoContent.appendChild(swipeContainer);
+            
+            // 更新滑动相关元素引用
+            elements.ittoSwipeContainer = swipeContainer;
+            elements.ittoSwipeWrapper = swipeWrapper;
+            
+            // 绑定滑动事件
+            bindSwipeEvents(color);
+        }
+
+        // 绑定滑动事件
+        function bindSwipeEvents(color) {
+            if (!elements.ittoSwipeContainer || !elements.ittoSwipeWrapper) return;
+            
+            // 触摸开始事件
+            elements.ittoSwipeContainer.addEventListener('touchstart', handleTouchStart, false);
+            
+            // 触摸移动事件
+            elements.ittoSwipeContainer.addEventListener('touchmove', handleTouchMove, false);
+            
+            // 触摸结束事件
+            elements.ittoSwipeContainer.addEventListener('touchend', (e) => handleTouchEnd(e, color), false);
+            
+            // 鼠标事件（用于调试）
+            elements.ittoSwipeContainer.addEventListener('mousedown', handleMouseDown, false);
+            elements.ittoSwipeContainer.addEventListener('mousemove', handleMouseMove, false);
+            elements.ittoSwipeContainer.addEventListener('mouseup', (e) => handleMouseUp(e, color), false);
+            elements.ittoSwipeContainer.addEventListener('mouseleave', (e) => handleMouseUp(e, color), false);
+        }
+
+        // 处理触摸开始
+        function handleTouchStart(e) {
+            state.startX = e.touches[0].clientX;
+            state.startY = e.touches[0].clientY;  // 记录Y轴起始位置
+            state.isDragging = true;
+            state.isHorizontalSwipe = null;  // 初始化为未知
+        }
+
+        // 处理触摸移动
+        function handleTouchMove(e) {
+            if (!state.isDragging) return;
+            
+            const currentX = e.touches[0].clientX;
+            const currentY = e.touches[0].clientY;
+            const diffX = currentX - state.startX;
+            const diffY = currentY - state.startY;
+            
+            // 判断滑动方向 - 仅在未确定方向时判断
+            if (state.isHorizontalSwipe === null) {
+                // 水平滑动距离大于垂直滑动距离的1.5倍，判定为水平滑动
+                state.isHorizontalSwipe = Math.abs(diffX) > Math.abs(diffY) * 1.5;
+            }
+            
+            // 只有水平滑动时才阻止默认行为（防止页面滚动）
+            if (state.isHorizontalSwipe) {
+                e.preventDefault();
+                
+                // 计算当前滑动位置并应用
+                if (elements.ittoSwipeWrapper) {
+                    const processes = state.selectedKnowledgeArea?.processes || [];
+                    const maxIndex = processes.length - 1;
+                    
+                    // 添加滑动阻力效果
+                    let resistance = 1;
+                    if (state.currentSlideIndex === 0 && diffX > 0) {
+                        resistance = 3; // 左边界阻力
+                    } else if (state.currentSlideIndex === maxIndex && diffX < 0) {
+                        resistance = 3; // 右边界阻力
+                    }
+                    
+                    const currentPosition = -state.currentSlideIndex * 100 + (diffX / resistance) * (100 / window.innerWidth * 10);
+                    elements.ittoSwipeWrapper.style.transform = `translateX(${currentPosition}%)`;
+                }
+            }
+            // 垂直滑动不阻止默认行为，允许页面滚动
+        }
+
+        // 处理触摸结束
+        function handleTouchEnd(e, color) {
+            if (!state.isDragging) return;
+            
+            const endX = e.changedTouches[0].clientX;
+            const endY = e.changedTouches[0].clientY;
+            const diffX = endX - state.startX;
+            const diffY = endY - state.startY;
+            
+            // 只有水平滑动才处理切换子过程
+            if (state.isHorizontalSwipe) {
+                handleSwipe(diffX, color);
+            }
+            
+            state.isDragging = false;
+            state.isHorizontalSwipe = null;
+        }
+
+        // 处理鼠标按下（用于调试）
+        function handleMouseDown(e) {
+            state.startX = e.clientX;
+            state.startY = e.clientY;  // 记录Y轴起始位置
+            state.isDragging = true;
+            state.isHorizontalSwipe = null;  // 初始化为未知
+        }
+
+        // 处理鼠标移动（用于调试）
+        function handleMouseMove(e) {
+            if (!state.isDragging) return;
+            
+            const currentX = e.clientX;
+            const currentY = e.clientY;
+            const diffX = currentX - state.startX;
+            const diffY = currentY - state.startY;
+            
+            // 判断滑动方向
+            if (state.isHorizontalSwipe === null) {
+                state.isHorizontalSwipe = Math.abs(diffX) > Math.abs(diffY) * 1.5;
+            }
+            
+            if (state.isHorizontalSwipe) {
+                e.preventDefault();
+                
+                if (elements.ittoSwipeWrapper) {
+                    const processes = state.selectedKnowledgeArea?.processes || [];
+                    const maxIndex = processes.length - 1;
+                    
+                    let resistance = 1;
+                    if (state.currentSlideIndex === 0 && diffX > 0) {
+                        resistance = 3;
+                    } else if (state.currentSlideIndex === maxIndex && diffX < 0) {
+                        resistance = 3;
+                    }
+                    
+                    const currentPosition = -state.currentSlideIndex * 100 + (diffX / resistance) * (100 / window.innerWidth * 10);
+                    elements.ittoSwipeWrapper.style.transform = `translateX(${currentPosition}%)`;
+                }
+            }
+        }
+
+        // 处理鼠标释放（用于调试）
+        function handleMouseUp(e, color) {
+            if (!state.isDragging) return;
+            
+            const endX = e.clientX;
+            const endY = e.clientY;
+            const diffX = endX - state.startX;
+            const diffY = endY - state.startY;
+            
+            if (state.isHorizontalSwipe) {
+                handleSwipe(diffX, color);
+            }
+            
+            state.isDragging = false;
+            state.isHorizontalSwipe = null;
+        }
+
+        // 处理滑动逻辑 - 实现循环切换
+        function handleSwipe(diffX, color) {
+            const processes = state.selectedKnowledgeArea?.processes || [];
+            if (processes.length === 0) return;
+            
+            const threshold = 50; // 滑动阈值
+            const maxIndex = processes.length - 1;
+            
+            // 向右滑动，显示上一个子过程（循环）
+            if (diffX > threshold) {
+                state.currentSlideIndex = state.currentSlideIndex === 0 ? maxIndex : state.currentSlideIndex - 1;
+            }
+            // 向左滑动，显示下一个子过程（循环）
+            else if (diffX < -threshold) {
+                state.currentSlideIndex = state.currentSlideIndex === maxIndex ? 0 : state.currentSlideIndex + 1;
+            }
+            
+            // 更新滑动位置
+            if (elements.ittoSwipeWrapper) {
+                elements.ittoSwipeWrapper.style.transform = `translateX(-${state.currentSlideIndex * 100}%)`;
+            }
+            
+            // 更新选中的子过程和选项卡
+            if (processes[state.currentSlideIndex]) {
+                selectProcess(processes[state.currentSlideIndex], color);
+            }
+        }
+
+        // 渲染知识领域列表（桌面端）
+        function renderKnowledgeAreas(container) {
+            container.innerHTML = '';
+            projectManagementData.knowledgeAreas.forEach(area => {
+                const areaElement = document.createElement('div');
+                areaElement.className = `process-item p-3 rounded-lg border border-gray-200 cursor-pointer flex items-center justify-between transition-colors hover:border-${area.color}`;
+                areaElement.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fa ${area.icon} text-${area.color} mr-3"></i>
+                        <span>${area.name}</span>
+                    </div>
+                    <i class="fa fa-chevron-right text-gray-400"></i>
+                `;
+                
+                areaElement.addEventListener('click', () => {
+                    selectKnowledgeArea(area);
+                });
+                container.appendChild(areaElement);
+            });
+        }
+
+        // 更新桌面端知识领域选中状态
+        function updateDesktopKnowledgeAreaSelection(areaId) {
+            if (!elements.knowledgeAreasDesktop) return;
+            
+            // 更新选中状态
+            document.querySelectorAll('#knowledge-areas-desktop > div').forEach(el => {
+                el.classList.remove('bg-primary/10', 'border-primary');
+                el.classList.add('border-gray-200');
+            });
+            
+            const selectedElement = Array.from(elements.knowledgeAreasDesktop.children).find(
+                (_, index) => projectManagementData.knowledgeAreas[index].id === areaId
+            );
+            
+            if (selectedElement) {
+                selectedElement.classList.add('bg-primary/10', 'border-primary');
+                selectedElement.classList.remove('border-gray-200');
+            }
+            
+            // 显示该领域的子过程
+            const area = projectManagementData.knowledgeAreas.find(a => a.id === areaId);
+            if (area) {
+                renderProcessesDesktop(area.processes, area.color);
+                
+                // 确保第一个子过程被选中
+                if (area.processes.length > 0) {
+                    updateDesktopProcessSelection(areaId, area.processes[0].id);
+                }
+            }
+        }
+
+        // 更新桌面端子过程选中状态
+        function updateDesktopProcessSelection(areaId, processId) {
+            if (!elements.processesContainerDesktop) return;
+            
+            // 更新选中状态
+            elements.processesContainerDesktop.querySelectorAll('div').forEach(el => {
+                el.classList.remove('bg-primary/10', 'border-primary');
+                el.classList.add('border-gray-200');
+            });
+            
+            const area = projectManagementData.knowledgeAreas.find(a => a.id === areaId);
+            if (area) {
+                const selectedElement = Array.from(elements.processesContainerDesktop.children).find(
+                    (_, index) => area.processes[index].id === processId
+                );
+                
+                if (selectedElement) {
+                    selectedElement.classList.add('bg-primary/10', 'border-primary');
+                    selectedElement.classList.remove('border-gray-200');
+                }
+                
+                // 显示ITTO详情
+                const process = area.processes.find(p => p.id === processId);
+                if (process) {
+                    renderIttoDesktop(process, area.color);
+                }
+            }
+        }
+
+        // 渲染子过程列表（桌面端）
+        function renderProcessesDesktop(processes, color) {
+            if (!elements.processesContainerDesktop) return;
+            
+            if (processes.length === 0) {
+                elements.processesContainerDesktop.innerHTML = `
+                    <div class="text-center text-gray-500 py-10">
+                        <p>该知识领域暂无可用子过程数据</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            elements.processesContainerDesktop.innerHTML = '';
+            
+            processes.forEach(process => {
+                const processElement = document.createElement('div');
+                processElement.className = `process-item p-3 rounded-lg border border-gray-200 cursor-pointer transition-colors hover:border-${color}`;
+                processElement.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span>${process.name}</span>
+                        <i class="fa fa-angle-right text-gray-400"></i>
+                    </div>
+                    <p class="process-description">${process.description}</p>
+                `;
+                
+                processElement.addEventListener('click', () => {
+                    const area = state.selectedKnowledgeArea;
+                    if (area) {
+                        selectProcess(process, area.color);
+                    }
+                });
+                elements.processesContainerDesktop.appendChild(processElement);
+            });
+        }
+
+        // 渲染ITTO详情（桌面端）
+        function renderIttoDesktop(process, color) {
+            if (!elements.ittoContainerDesktop) return;
+            
+            // 清空容器
+            elements.ittoContainerDesktop.innerHTML = '';
+            
+            // 创建ITTO详情元素
+            const ittoElement = document.createElement('div');
+            ittoElement.innerHTML = `
+                <div class="mb-4">
+                    <h3 class="text-lg font-bold text-${color} mb-2">${process.name}</h3>
+                    <p class="process-description">${process.description}</p>
+                    <p class="text-sm text-gray-500">点击下方标签查看详细信息</p>
+                </div>
+                
+                <div class="border-b border-gray-200 mb-3">
+                    <div class="flex space-x-4">
+                        <button class="itto-tab py-2 px-1 font-medium text-primary border-b-2 border-primary" data-tab="inputs">
+                            <i class="fa fa-inbox mr-1"></i>输入 (I)
+                        </button>
+                        <button class="itto-tab py-2 px-1 font-medium text-gray-500 hover:text-gray-700" data-tab="tools">
+                            <i class="fa fa-wrench mr-1"></i>工具与技术 (TT)
+                        </button>
+                        <button class="itto-tab py-2 px-1 font-medium text-gray-500 hover:text-gray-700" data-tab="outputs">
+                            <i class="fa fa-file-text-o mr-1"></i>输出 (O)
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="itto-content" id="inputs-content-desktop">
+                    <ul class="space-y-2">
+                        ${process.inputs.map(item => `
+                            <li class="flex items-start">
+                                <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                                <span>${item}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+                
+                <div class="itto-content hidden" id="tools-content-desktop">
+                    <ul class="space-y-2">
+                        ${process.tools.map(item => `
+                            <li class="flex items-start">
+                                <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                                <span>${item}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+                
+                <div class="itto-content hidden" id="outputs-content-desktop">
+                    <ul class="space-y-2">
+                        ${process.outputs.map(item => `
+                            <li class="flex items-start">
+                                <i class="fa fa-circle text-xs text-primary mt-1.5 mr-2"></i>
+                                <span>${item}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            elements.ittoContainerDesktop.appendChild(ittoElement);
+            
+            // 添加标签切换功能
+            document.querySelectorAll('.itto-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    
+                    // 更新标签状态
+                    document.querySelectorAll('.itto-tab').forEach(t => {
+                        t.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                        t.classList.add('text-gray-500');
+                    });
+                    
+                    this.classList.add('text-primary', 'border-b-2', 'border-primary');
+                    this.classList.remove('text-gray-500');
+                    
+                    // 显示对应内容
+                    document.querySelectorAll('.itto-content').forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    
+                    document.getElementById(`${tabName}-content-desktop`).classList.remove('hidden');
+                });
+            });
+        }
+
+        // 初始化页面
+        function init() {
+            initDesktop();
+            initMobile();
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

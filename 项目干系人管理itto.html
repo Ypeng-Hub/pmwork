@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>项目干系人管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        input: '#FF7D00',      // 输入 - 橙色
+                        tool: '#00B42A',       // 工具与技术 - 绿色
+                        output: '#8600FF',     // 输出 - 紫色
+                        process: '#1890FF',    // 过程 - 蓝色
+                        card: 'rgba(255, 255, 255, 0.95)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #f0f7ff 0%, #e6f0ff 100%);
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .process-item {
+                transition: all 0.3s ease;
+            }
+            .process-item.active {
+                border-color: #165DFF;
+                background-color: rgba(22, 93, 255, 0.05);
+                transform: translateX(5px);
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .scroll-indicator {
+                height: 4px;
+                background-color: #165DFF;
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 50;
+                width: 0%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-custom min-h-screen font-sans text-gray-800">
+    <!-- 滚动进度指示器 -->
+    <div class="scroll-indicator" id="scrollIndicator"></div>
+    
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-6 max-w-5xl">
+        
+        <!-- 头部区域 -->
+        <header class="text-center mb-6">
+            <h1 class="text-[clamp(1.5rem,5vw,2.2rem)] font-bold text-primary mb-3 text-shadow">项目干系人管理子过程的ITTO</h1>
+            <p class="text-[clamp(0.9rem,2vw,1.1rem)] text-gray-600">
+                项目干系人管理的各个子过程，以及每个过程的输入、工具与技术和输出
+            </p>
+        </header>
+        
+        <!-- 移动端过程选择器 -->
+        <div class="md:hidden mb-6 bg-card rounded-xl shadow-md p-4">
+            <label for="process-select" class="block text-sm font-medium text-gray-700 mb-2">选择过程:</label>
+            <select id="process-select" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                <option value="1">1. 识别干系人</option>
+                <option value="2">2. 规划干系人参与</option>
+                <option value="3">3. 管理干系人参与</option>
+                <option value="4">4. 监督干系人参与</option>
+            </select>
+        </div>
+        
+        <!-- 主要内容区域 -->
+        <main class="space-y-6 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 第一栏 - 过程列表 (桌面端) -->
+                <section class="hidden lg:block">
+                    <div class="bg-card rounded-xl shadow-lg p-5 h-full sticky top-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-users mr-2"></i>项目干系人管理子过程
+                        </h2>
+                        
+                        <!-- 过程列表滚动区域 -->
+                        <div class="max-h-[500px] overflow-y-auto pr-2 space-y-2">
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer active" data-process="1">
+                                <h3 class="font-bold text-process">1. 识别干系人</h3>
+                                <p class="text-xs text-gray-600 mt-1">识别能影响项目决策、活动或结果的个人、群体或组织，以及被项目决策、活动或结果所影响的个人、群体或组织，并分析和记录他们的相关信息的过程</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="2">
+                                <h3 class="font-bold text-process">2. 规划干系人参与</h3>
+                                <p class="text-xs text-gray-600 mt-1">根据干系人的需求、期望、利益和对项目的潜在影响，制定项目干系人参与项目的方法的过程</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="3">
+                                <h3 class="font-bold text-process">3. 管理干系人参与</h3>
+                                <p class="text-xs text-gray-600 mt-1">与干系人进行沟通和协作，以满足其需求与期望，解决实际出现的问题，并促进干系人合理参与项目活动的过程</p>
+                            </div>
+                            
+                            <div class="process-item p-3 border border-gray-200 rounded-lg cursor-pointer" data-process="4">
+                                <h3 class="font-bold text-process">4. 监督干系人参与</h3>
+                                <p class="text-xs text-gray-600 mt-1">监督项目干系人关系，并通过修订参与策略和计划来引导干系人合理参与项目的过程</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 图例 -->
+                        <div class="bg-gray-50 p-3 rounded-lg mt-4">
+                            <h3 class="font-semibold mb-2 text-xs">图例说明</h3>
+                            <div class="space-y-1">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-input rounded mr-2"></div>
+                                    <span class="text-xs">输入 (Inputs)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-tool rounded mr-2"></div>
+                                    <span class="text-xs">工具与技术</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-output rounded mr-2"></div>
+                                    <span class="text-xs">输出 (Outputs)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第二栏 - 过程详情 -->
+                <section>
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-6">
+                        <h2 class="text-lg font-bold mb-3 text-primary flex items-center">
+                            <i class="fa fa-file-text-o mr-2"></i>过程详情
+                        </h2>
+                        
+                        <!-- 过程描述 -->
+                        <div class="mb-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700" id="process-title">识别干系人</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-description">
+                                识别干系人是识别能影响项目决策、活动或结果的个人、群体或组织，以及被项目决策、活动或结果所影响的个人、群体或组织，并分析和记录他们的相关信息的过程。本过程的主要作用是，使项目团队能够建立对每个干系人或干系人群体的适度关注。本过程应在项目章程批准后尽早开展，并贯穿项目始终。
+                            </p>
+                        </div>
+                        
+                        <!-- 关键要点 -->
+                        <div>
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">关键要点</h3>
+                            <ul class="space-y-2 text-sm" id="key-points-list">
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>干系人识别应尽早开始，并在整个项目生命周期中持续进行</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>每个项目都有内部和外部干系人，他们可能对项目有不同甚至冲突的期望</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>需要分析干系人的权力、影响、利益和期望，以便进行有效管理</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa fa-check-circle text-primary mt-1 mr-2"></i>
+                                    <span>遗漏关键干系人可能导致项目方向错误、资源不足或验收问题</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 过程目标 -->
+                        <div class="mt-5">
+                            <h3 class="text-base font-semibold mb-2 text-gray-700">过程目标</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" id="process-goal">
+                                识别干系人过程的目标是全面识别所有可能影响项目或受项目影响的个人、群体或组织，分析他们的基本信息、利益、期望、影响力和对项目的潜在影响，以便为后续的干系人参与规划提供依据。有效的干系人识别是项目成功的基础。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 第三栏 - 输入输出工具与技术 -->
+                <section>
+                    <!-- 输入 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-input flex items-center">
+                            <i class="fa fa-sign-in mr-2"></i>输入 (Inputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="inputs-list">
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目章程</h3>
+                                <p class="text-xs text-gray-600 mt-1">包含对项目和项目干系人清单的高层级描述，以及项目审批要求</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">商业文件</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括商业论证和效益管理计划，可帮助识别关键干系人</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目管理计划</h3>
+                                <p class="text-xs text-gray-600 mt-1">任何已批准的子计划，如沟通管理计划、风险管理计划等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">项目文件</h3>
+                                <p class="text-xs text-gray-600 mt-1">可能包括假设日志、需求文件等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">事业环境因素</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括组织文化、政治氛围、干系人风险偏好、政府或行业标准等</p>
+                            </li>
+                            <li class="p-3 bg-input/10 rounded-lg border border-input/20">
+                                <h3 class="font-semibold text-sm">组织过程资产</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括干系人登记册模板、以往项目的干系人记录、经验教训知识库等</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 工具与技术 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5 mb-5">
+                        <h2 class="text-base font-bold mb-3 text-tool flex items-center">
+                            <i class="fa fa-wrench mr-2"></i>工具与技术
+                        </h2>
+                        
+                        <ul class="space-y-2" id="tools-list">
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">专家判断</h3>
+                                <p class="text-xs text-gray-600 mt-1">来自组织内外部的干系人识别和分析专家的知识和经验</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据收集</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括问卷调查、头脑风暴和访谈等技术，用于识别和收集干系人信息</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据分析</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括干系人分析，用于分析干系人的权力、影响、利益和期望</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">数据表现</h3>
+                                <p class="text-xs text-gray-600 mt-1">包括干系人映射与表现，如权力-利益方格、权力-影响方格等</p>
+                            </li>
+                            <li class="p-3 bg-tool/10 rounded-lg border border-tool/20">
+                                <h3 class="font-semibold text-sm">会议</h3>
+                                <p class="text-xs text-gray-600 mt-1">与项目团队成员、发起人和其他相关方举行会议，识别干系人</p>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 输出 -->
+                    <div class="bg-card rounded-xl shadow-lg p-5">
+                        <h2 class="text-base font-bold mb-3 text-output flex items-center">
+                            <i class="fa fa-sign-out mr-2"></i>输出 (Outputs)
+                        </h2>
+                        
+                        <ul class="space-y-2" id="outputs-list">
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">干系人登记册</h3>
+                                <p class="text-xs text-gray-600 mt-1">记录已识别的干系人的所有详细信息，包括身份信息、评估信息和干系人分类等</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">变更请求</h3>
+                                <p class="text-xs text-gray-600 mt-1">在识别干系人过程中，可能会发现需要对项目章程或其他项目文件进行变更</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">项目管理计划更新</h3>
+                                <p class="text-xs text-gray-600 mt-1">可能需要更新的计划包括需求管理计划、沟通管理计划、风险管理计划等</p>
+                            </li>
+                            <li class="p-3 bg-output/10 rounded-lg border border-output/20">
+                                <h3 class="font-semibold text-sm">项目文件更新</h3>
+                                <p class="text-xs text-gray-600 mt-1">可能需要更新的文件包括假设日志、问题日志、风险登记册等</p>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- 应用示例区域 - 页面最下方 -->
+        <section class="bg-card rounded-xl shadow-lg p-5 mb-8">
+            <h2 class="text-lg font-bold mb-4 text-primary flex items-center">
+                <i class="fa fa-briefcase mr-2"></i>应用示例
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 应用示例1 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">软件开发项目</h3>
+                    <p class="text-gray-600">某公司开发客户管理系统时，识别出包括客户代表、开发团队、销售部门、IT运维和高管在内的多方面干系人，针对不同干系人制定沟通计划，确保各方需求得到满足。</p>
+                </div>
+                
+                <!-- 应用示例2 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">大型活动组织</h3>
+                    <p class="text-gray-600">在组织行业峰会时，项目团队系统识别了参会者、演讲嘉宾、赞助商、场馆管理人员、媒体和政府监管部门等干系人，通过有效的干系人管理确保活动顺利进行。</p>
+                </div>
+                
+                <!-- 应用示例3 -->
+                <div class="bg-gray-50 p-4 rounded-lg text-sm card-hover">
+                    <h3 class="font-bold text-primary mb-2">新产品发布</h3>
+                    <p class="text-gray-600">科技公司发布新产品前，全面分析了潜在用户、销售渠道、生产部门、客服团队和竞争对手等干系人，制定针对性策略管理各方期望，确保产品成功上市。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 移动端回到顶部按钮 -->
+        <button id="backToTop" class="fixed bottom-6 right-6 bg-primary text-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center opacity-0 transition-opacity duration-300 md:hidden">
+            <i class="fa fa-arrow-up"></i>
+        </button>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-gray-500 text-xs py-4">
+            <p>© 2025 项目干系人管理知识领域</p>
+        </footer>
+    </div>
+
+    <script>
+        // 项目干系人管理各子过程的详细数据
+        const processData = {
+            1: {
+                title: "识别干系人",
+                description: "识别干系人是识别能影响项目决策、活动或结果的个人、群体或组织，以及被项目决策、活动或结果所影响的个人、群体或组织，并分析和记录他们的相关信息的过程。本过程的主要作用是，使项目团队能够建立对每个干系人或干系人群体的适度关注。本过程应在项目章程批准后尽早开展，并贯穿项目始终。",
+                goal: "识别干系人过程的目标是全面识别所有可能影响项目或受项目影响的个人、群体或组织，分析他们的基本信息、利益、期望、影响力和对项目的潜在影响，以便为后续的干系人参与规划提供依据。有效的干系人识别是项目成功的基础。",
+                keyPoints: [
+                    "干系人识别应尽早开始，并在整个项目生命周期中持续进行",
+                    "每个项目都有内部和外部干系人，他们可能对项目有不同甚至冲突的期望",
+                    "需要分析干系人的权力、影响、利益和期望，以便进行有效管理",
+                    "遗漏关键干系人可能导致项目方向错误、资源不足或验收问题"
+                ],
+                inputs: [
+                    {
+                        name: "项目章程",
+                        description: "包含对项目和项目干系人清单的高层级描述，以及项目审批要求"
+                    },
+                    {
+                        name: "商业文件",
+                        description: "包括商业论证和效益管理计划，可帮助识别关键干系人"
+                    },
+                    {
+                        name: "项目管理计划",
+                        description: "任何已批准的子计划，如沟通管理计划、风险管理计划等"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "可能包括假设日志、需求文件等"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括组织文化、政治氛围、干系人风险偏好、政府或行业标准等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括干系人登记册模板、以往项目的干系人记录、经验教训知识库等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自组织内外部的干系人识别和分析专家的知识和经验"
+                    },
+                    {
+                        name: "数据收集",
+                        description: "包括问卷调查、头脑风暴和访谈等技术，用于识别和收集干系人信息"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括干系人分析，用于分析干系人的权力、影响、利益和期望"
+                    },
+                    {
+                        name: "数据表现",
+                        description: "包括干系人映射与表现，如权力-利益方格、权力-影响方格等"
+                    },
+                    {
+                        name: "会议",
+                        description: "与项目团队成员、发起人和其他相关方举行会议，识别干系人"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "干系人登记册",
+                        description: "记录已识别的干系人的所有详细信息，包括身份信息、评估信息和干系人分类等"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "在识别干系人过程中，可能会发现需要对项目章程或其他项目文件进行变更"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括需求管理计划、沟通管理计划、风险管理计划等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括假设日志、问题日志、风险登记册等"
+                    }
+                ]
+            },
+            2: {
+                title: "规划干系人参与",
+                description: "规划干系人参与是根据干系人的需求、期望、利益和对项目的潜在影响，制定项目干系人参与项目的方法的过程。本过程的主要作用是，提供与干系人进行有效互动的清晰计划。本过程应在项目早期进行，并根据需要在项目生命周期中进行更新。",
+                goal: "规划干系人参与过程的目标是制定一个全面的干系人参与计划，该计划能够有效引导干系人参与项目决策和执行，平衡干系人的需求和期望，解决干系人之间的利益冲突，提高项目成功的可能性。",
+                keyPoints: [
+                    "干系人参与计划应基于干系人分析结果制定，针对不同干系人采取不同的管理策略",
+                    "需要考虑干系人的当前参与水平与期望参与水平之间的差距",
+                    "计划应包括沟通策略、参与方式和所需资源等具体内容",
+                    "干系人参与计划需要根据项目进展和干系人变化进行动态调整"
+                ],
+                inputs: [
+                    {
+                        name: "项目章程",
+                        description: "提供项目目的、目标、干系人清单及审批要求等信息"
+                    },
+                    {
+                        name: "项目管理计划",
+                        description: "包括资源管理计划、沟通管理计划、风险管理计划等相关子计划"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括干系人登记册、项目进度计划、风险登记册、相关方参与度评估矩阵等"
+                    },
+                    {
+                        name: "协议",
+                        description: "与外部干系人签订的协议可能会带来新的干系人或改变现有干系人的角色"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括组织文化、政治氛围、干系人风险偏好、组织沟通渠道等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括干系人参与计划模板、历史信息和经验教训、相关方管理的政策和程序等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自组织内外部的干系人管理专家的知识和经验，帮助制定有效的干系人参与策略"
+                    },
+                    {
+                        name: "数据收集",
+                        description: "包括标杆对照，参考类似项目的干系人管理计划和成功经验"
+                    },
+                    {
+                        name: "数据分析",
+                        description: "包括干系人分析，用于确定干系人参与项目的最佳方式和时机"
+                    },
+                    {
+                        name: "决策",
+                        description: "包括优先级排序，用于确定干系人参与的优先级和资源分配"
+                    },
+                    {
+                        name: "数据表现",
+                        description: "包括干系人参与度评估矩阵，用于评估干系人当前参与水平并确定期望参与水平"
+                    },
+                    {
+                        name: "会议",
+                        description: "与项目团队和关键干系人举行会议，制定、评审和完善干系人参与计划"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "干系人参与计划",
+                        description: "确定如何根据干系人的需求、利益和潜在影响，制定项目干系人参与项目的方法"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括沟通管理计划、风险管理计划、资源管理计划等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括干系人登记册、风险登记册、相关方参与度评估矩阵等"
+                    }
+                ]
+            },
+            3: {
+                title: "管理干系人参与",
+                description: "管理干系人参与是与干系人进行沟通和协作，以满足其需求与期望，解决实际出现的问题，并促进干系人合理参与项目活动的过程。本过程的主要作用是，让干系人理解项目目标、地位，以及他们的贡献如何能帮助项目成功。本过程需要在整个项目生命周期中开展。",
+                goal: "管理干系人参与过程的目标是通过与干系人建立良好的沟通和协作关系，有效管理干系人的期望，解决干系人之间的问题和冲突，确保干系人适度参与项目活动，提高项目成功的可能性和干系人的满意度。",
+                keyPoints: [
+                    "积极管理干系人参与有助于确保干系人理解项目目标和收益",
+                    "需要及时沟通项目进展、问题和变更，管理干系人期望",
+                    "应建立有效的问题解决机制，处理干系人之间的冲突",
+                    "干系人参与管理需要灵活调整，以应对项目环境的变化"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括沟通管理计划、干系人参与计划、风险管理计划等相关子计划"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括干系人登记册、变更日志、问题日志、经验教训登记册等"
+                    },
+                    {
+                        name: "工作绩效数据",
+                        description: "包括项目状态、进度进展、成本消耗等数据"
+                    },
+                    {
+                        name: "事业环境因素",
+                        description: "包括组织文化、政治氛围、干系人风险偏好、组织沟通渠道等"
+                    },
+                    {
+                        name: "组织过程资产",
+                        description: "包括沟通指南、问题管理程序、变更控制程序、历史信息和经验教训等"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "专家判断",
+                        description: "来自组织内外部的干系人管理专家的知识和经验，帮助解决复杂的干系人问题"
+                    },
+                    {
+                        name: "沟通技能",
+                        description: "包括反馈、演示、谈判和写作等技能，用于与干系人有效沟通"
+                    },
+                    {
+                        name: "人际关系与团队技能",
+                        description: "包括冲突管理、文化意识、谈判、观察和交谈、政治意识等技能"
+                    },
+                    {
+                        name: "基本规则",
+                        description: "建立明确的基本规则，指导项目团队与干系人的互动行为"
+                    },
+                    {
+                        name: "会议",
+                        description: "包括面对面会议、视频会议、电话会议等，与干系人进行定期和不定期沟通"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "变更请求",
+                        description: "在管理干系人参与过程中，可能会发现需要对项目范围、进度、成本或质量进行变更"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括沟通管理计划、干系人参与计划、风险管理计划等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括干系人登记册、问题日志、经验教训登记册、变更日志等"
+                    },
+                    {
+                        name: "组织过程资产更新",
+                        description: "包括干系人沟通记录、问题解决记录、经验教训文档等"
+                    }
+                ]
+            },
+            4: {
+                title: "监督干系人参与",
+                description: "监督干系人参与是监督项目干系人关系，并通过修订参与策略和计划来引导干系人合理参与项目的过程。本过程的主要作用是，随着项目进展和环境变化，维持或提升干系人参与活动的效率和效果。本过程需要在整个项目生命周期中开展。",
+                goal: "监督干系人参与过程的目标是持续跟踪干系人参与情况，评估干系人参与计划的有效性，识别干系人参与的变化和问题，及时调整干系人管理策略和计划，确保干系人参与始终支持项目目标的实现。",
+                keyPoints: [
+                    "需要定期评估干系人参与的有效性，确保他们的需求和期望得到满足",
+                    "应监控干系人参与度的变化，及时识别新的问题和机会",
+                    "根据项目进展和环境变化，灵活调整干系人参与计划",
+                    "监督结果应作为组织过程资产的一部分，为未来项目提供参考"
+                ],
+                inputs: [
+                    {
+                        name: "项目管理计划",
+                        description: "包括沟通管理计划、干系人参与计划、风险管理计划等相关子计划"
+                    },
+                    {
+                        name: "项目文件",
+                        description: "包括干系人登记册、问题日志、经验教训登记册、风险登记册等"
+                    },
+                    {
+                        name: "工作绩效数据",
+                        description: "包括干系人参与度、问题解决情况、变更请求状态等数据"
+                    },
+                    {
+                        name: "工作绩效报告",
+                        description: "包括项目状态报告、进度报告、成本报告等，用于评估项目绩效和干系人参与效果"
+                    }
+                ],
+                tools: [
+                    {
+                        name: "数据分析",
+                        description: "包括备选方案分析、根本原因分析、相关方分析等，用于评估干系人参与的有效性"
+                    },
+                    {
+                        name: "决策",
+                        description: "包括多标准决策分析，用于评估干系人参与计划变更的备选方案"
+                    },
+                    {
+                        name: "数据表现",
+                        description: "包括干系人参与度评估矩阵，用于跟踪干系人参与度的变化"
+                    },
+                    {
+                        name: "沟通技能",
+                        description: "包括反馈和演示，用于与干系人沟通监督结果和所需变更"
+                    },
+                    {
+                        name: "人际关系与团队技能",
+                        description: "包括观察和交谈、政治意识，用于了解干系人态度和参与情况的变化"
+                    },
+                    {
+                        name: "会议",
+                        description: "与项目团队和关键干系人举行会议，评审干系人参与的有效性并讨论所需变更"
+                    }
+                ],
+                outputs: [
+                    {
+                        name: "工作绩效信息",
+                        description: "包括干系人参与度评估结果、干系人满意度调查结果、问题解决状态等信息"
+                    },
+                    {
+                        name: "变更请求",
+                        description: "在监督干系人参与过程中，可能会发现需要对项目管理计划或项目文件进行变更"
+                    },
+                    {
+                        name: "项目管理计划更新",
+                        description: "可能需要更新的计划包括沟通管理计划、干系人参与计划、风险管理计划等"
+                    },
+                    {
+                        name: "项目文件更新",
+                        description: "可能需要更新的文件包括干系人登记册、问题日志、经验教训登记册、干系人参与度评估矩阵等"
+                    },
+                    {
+                        name: "组织过程资产更新",
+                        description: "包括干系人管理的经验教训、干系人参与计划模板更新、最佳实践等"
+                    }
+                ]
+            }
+        };
+        
+        // 获取DOM元素
+        const processItems = document.querySelectorAll('.process-item');
+        const processSelect = document.getElementById('process-select');
+        const processTitle = document.getElementById('process-title');
+        const processDescription = document.getElementById('process-description');
+        const processGoal = document.getElementById('process-goal');
+        const keyPointsList = document.getElementById('key-points-list');
+        const inputsList = document.getElementById('inputs-list');
+        const toolsList = document.getElementById('tools-list');
+        const outputsList = document.getElementById('outputs-list');
+        const backToTopButton = document.getElementById('backToTop');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        
+        // 为过程项添加点击事件
+        processItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const processId = item.getAttribute('data-process');
+                switchProcess(processId);
+            });
+        });
+        
+        // 为移动端下拉菜单添加事件
+        processSelect.addEventListener('change', () => {
+            const processId = processSelect.value;
+            switchProcess(processId);
+        });
+        
+        // 切换过程的通用函数
+        function switchProcess(processId) {
+            // 更新下拉菜单选中状态
+            processSelect.value = processId;
+            
+            // 移除所有过程项的active类
+            processItems.forEach(i => i.classList.remove('active'));
+            
+            // 为对应过程项添加active类
+            const activeItem = document.querySelector(`.process-item[data-process="${processId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+                // 在桌面端滚动到选中项
+                if (window.innerWidth >= 1024) {
+                    activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+            
+            // 获取过程数据
+            const data = processData[processId];
+            
+            if (data) {
+                // 更新过程详情
+                updateProcessDetails(data);
+                
+                // 在移动端滚动到顶部
+                if (window.innerWidth < 1024) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+        }
+        
+        // 更新过程详情
+        function updateProcessDetails(data) {
+            // 添加淡入动画类
+            processTitle.classList.add('fade-in');
+            processDescription.classList.add('fade-in');
+            processGoal.classList.add('fade-in');
+            keyPointsList.classList.add('fade-in');
+            inputsList.classList.add('fade-in');
+            toolsList.classList.add('fade-in');
+            outputsList.classList.add('fade-in');
+            
+            // 更新标题、描述和目标
+            processTitle.textContent = data.title;
+            processDescription.textContent = data.description;
+            processGoal.textContent = data.goal;
+            
+            // 更新关键要点
+            updateList(keyPointsList, data.keyPoints, 'check-circle');
+            
+            // 更新输入
+            updateITTOList(inputsList, data.inputs);
+            
+            // 更新工具与技术
+            updateITTOList(toolsList, data.tools);
+            
+            // 更新输出
+            updateITTOList(outputsList, data.outputs);
+            
+            // 移除动画类，以便下次点击时可以重新触发
+            setTimeout(() => {
+                processTitle.classList.remove('fade-in');
+                processDescription.classList.remove('fade-in');
+                processGoal.classList.remove('fade-in');
+                keyPointsList.classList.remove('fade-in');
+                inputsList.classList.remove('fade-in');
+                toolsList.classList.remove('fade-in');
+                outputsList.classList.remove('fade-in');
+            }, 500);
+        }
+        
+        // 更新普通列表
+        function updateList(listElement, items, iconClass) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `
+                    <i class="fa fa-${iconClass} text-primary mt-1 mr-2"></i>
+                    <span>${item}</span>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 更新ITTO列表
+        function updateITTOList(listElement, items) {
+            // 清空列表
+            listElement.innerHTML = '';
+            
+            // 添加列表项
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = listElement.parentElement.classList.contains('text-input') 
+                    ? 'p-3 bg-input/10 rounded-lg border border-input/20'
+                    : listElement.parentElement.classList.contains('text-tool')
+                        ? 'p-3 bg-tool/10 rounded-lg border border-tool/20'
+                        : 'p-3 bg-output/10 rounded-lg border border-output/20';
+                
+                li.innerHTML = `
+                    <h3 class="font-semibold text-sm">${item.name}</h3>
+                    <p class="text-xs text-gray-600 mt-1">${item.description}</p>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // 回到顶部按钮逻辑
+        window.addEventListener('scroll', () => {
+            // 更新滚动指示器
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            scrollIndicator.style.width = scrolled + "%";
+            
+            // 显示/隐藏回到顶部按钮
+            if (winScroll > 300) {
+                backToTopButton.style.opacity = "1";
+            } else {
+                backToTopButton.style.opacity = "0";
+            }
+        });
+        
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // 初始化
+        window.addEventListener('load', () => {
+            // 确保初始显示正确的过程
+            switchProcess('1');
+        });
+    </script>
+</body>
+</html>
+    
