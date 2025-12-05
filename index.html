@@ -1,1 +1,391 @@
- index.html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目管理ITTO大全</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind 配置，沿用统一的设计体系 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        // 各知识领域主题色
+                        integration: '#165DFF',    // 整体管理
+                        scope: '#6366F1',         // 范围管理
+                        schedule: '#14B8A6',      // 进度管理
+                        cost: '#10B981',          // 成本管理
+                        quality: '#F43F5E',       // 质量管理
+                        resources: '#F59E0B',     // 资源管理
+                        communications: '#0EA5E9',// 沟通管理
+                        risk: '#8B5CF6',          // 风险管理
+                        procurement: '#D946EF',   // 采购管理
+                        stakeholder: '#06B6D4',   // 干系人管理
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-hover {
+                @apply transform transition-all duration-300 hover:-translate-y-2 hover:shadow-lg;
+            }
+            .gradient-overlay {
+                @apply bg-gradient-to-br from-primary/5 to-primary/10;
+            }
+            .text-balance {
+                text-wrap: balance;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 min-h-screen flex flex-col">
+    <!-- 顶部导航栏 - 保持与子页面一致的风格 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-cubes text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800">项目管理ITTO大全</h1>
+            </div>
+            <nav class="hidden md:flex items-center space-x-6">
+         
+            </nav>
+            <button class="md:hidden text-gray-600 hover:text-primary">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="gradient-overlay py-16 md:py-24">
+        <div class="container mx-auto px-4 text-center max-w-4xl">
+            <h2 class="text-[clamp(2rem,5vw,3rem)] font-bold text-gray-800 mb-6">
+                项目管理ITTO全知识领域
+            </h2>
+            <p class="text-lg text-gray-600 mb-8 text-balance">
+                一站式访问项目管理十大知识领域的输入、工具与技术、输出（ITTO）详解，
+                助力你深入理解项目管理核心流程与方法
+            </p>
+            <div class="inline-flex items-center space-x-2 text-gray-500 text-sm">
+                <i class="fa fa-info-circle"></i>
+                <span>点击下方卡片进入对应知识领域详情页面</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心卡片导航区域 -->
+    <main class="flex-grow container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- 1. 项目整体管理 -->
+            <a href="项目整体管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-integration/20 overflow-hidden h-full">
+                    <div class="bg-integration/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-integration/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-cubes text-integration text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-integration mb-2">项目整体管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            整合所有项目管理过程，确保项目各要素协调一致，实现项目目标
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <span class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 2. 项目范围管理 -->
+            <a href="项目范围管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-scope/20 overflow-hidden h-full">
+                    <div class="bg-scope/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-scope/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-expand text-scope text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-scope mb-2">项目范围管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            确保项目包含且仅包含所需工作，成功完成项目目标的所有过程
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <span class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 3. 项目进度管理 -->
+            <a href="项目进度管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-schedule/20 overflow-hidden h-full">
+                    <div class="bg-schedule/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-schedule/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-calendar-check-o text-schedule text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-schedule mb-2">项目进度管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            确保项目按时完成的过程，包括进度规划、控制和调整
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <span class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 4. 项目成本管理 -->
+            <a href="项目成本管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-cost/20 overflow-hidden h-full">
+                    <div class="bg-cost/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-cost/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-money text-cost text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-cost mb-2">项目成本管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            确保项目在批准预算内完成的过程，包括成本估算、预算和控制
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <span class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 5. 项目质量管理 -->
+            <a href="项目质量管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-quality/20 overflow-hidden h-full">
+                    <div class="bg-quality/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-quality/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-check-square-o text-quality text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-quality mb-2">项目质量管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            确保项目满足既定质量要求的过程，包括质量规划、保证和控制
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <span class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 6. 项目资源管理 -->
+            <a href="项目资源管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-resources/20 overflow-hidden h-full">
+                    <div class="bg-resources/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-resources/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-users text-resources text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-resources mb-2">项目资源管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            有效管理项目所需人力资源和实物资源的过程
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <span class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 7. 项目沟通管理 -->
+            <a href="项目沟通管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-communications/20 overflow-hidden h-full">
+                    <div class="bg-communications/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-communications/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-comments-o text-communications text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-communications mb-2">项目沟通管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            确保项目信息及时、正确传递的过程，包括沟通规划和管理
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <span class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 8. 项目风险管理 -->
+            <a href="项目风险管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-risk/20 overflow-hidden h-full">
+                    <div class="bg-risk/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-risk/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-exclamation-triangle text-risk text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-risk mb-2">项目风险管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            识别、分析和应对项目风险的过程，最大化积极影响
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <span class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 9. 项目采购管理 -->
+            <a href="项目采购管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-procurement/20 overflow-hidden h-full">
+                    <div class="bg-procurement/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-procurement/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-shopping-cart text-procurement text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-procurement mb-2">项目采购管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            从外部获取项目所需产品和服务的过程，包括采购规划和控制
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <div class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 10. 项目干系人管理 -->
+            <a href="项目干系人管理itto.html" class="card-hover block">
+                <div class="bg-white rounded-xl shadow-sm border border-stakeholder/20 overflow-hidden h-full">
+                    <div class="bg-stakeholder/10 p-6">
+                        <div class="w-12 h-12 rounded-full bg-stakeholder/20 flex items-center justify-center mb-4">
+                            <i class="fa fa-handshake-o text-stakeholder text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-stakeholder mb-2">项目干系人管理</h3>
+                        <p class="text-gray-600 text-sm">
+                            识别和管理项目干系人期望的过程，确保项目成功
+                        </p>
+                    </div>
+                    <div class="p-4 bg-gray-50/50">
+                        <span class="inline-flex items-center text-xs text-gray-500">
+                            <i class="fa fa-external-link mr-1"></i>
+                            查看ITTO详情
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+
+        </div>
+    </main>
+
+    <!-- 页脚 - 保持与子页面一致 -->
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fa fa-cubes text-primary text-2xl"></i>
+                        <h3 class="text-xl font-bold">项目管理ITTO导航中心</h3>
+                    </div>
+                    <p class="text-gray-400">
+                        提供全面的项目管理各知识领域ITTO分析知识，帮助
+                        更好地理解和应用项目管理核心流程与方法。
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4"></h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-colors"></a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-colors"></a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-colors"></a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-colors"></a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">联系我们</h4>
+                    <ul class="space-y-2">
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-envelope-o mr-2"></i>
+                            <span>pmwork@itto.com</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-phone mr-2"></i>
+                            <span>+86 123 4567 8910</span>
+                        </li>
+                    </ul>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fa fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fa fa-linkedin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fa fa-facebook text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2025 项目管理ITTO大全. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 简单的交互增强脚本 -->
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 20) {
+                header.classList.add('shadow-md', 'py-3');
+                header.classList.remove('py-4');
+            } else {
+                header.classList.remove('shadow-md', 'py-3');
+                header.classList.add('py-4');
+            }
+        });
+
+        // 卡片点击反馈
+        document.querySelectorAll('a[href^="项目"]').forEach(card => {
+            card.addEventListener('click', function(e) {
+                // 演示用：阻止默认跳转，实际使用时删除下面这行
+                // e.preventDefault();
+                
+                // 添加点击动画
+                this.querySelector('div').classList.add('scale-95');
+                setTimeout(() => {
+                    this.querySelector('div').classList.remove('scale-95');
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>
